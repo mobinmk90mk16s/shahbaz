@@ -53,11 +53,20 @@ class AuthController extends Controller
         $mobile = $request->validated('mobile');
         $user = User::where('mobile',$mobile)->where('is_active',true)->whereNotNull('mobile_verified_at')->first();
         if ($user) {
-            try { $this->otps->issue($mobile, 'login'); }
-            catch (\Illuminate\Validation\ValidationException $exception) { throw $exception; }
-            catch (\Throwable $exception) { report($exception); return back()->withErrors(['mobile'=>'ارسال کد انجام نشد؛ تنظیمات سرویس پیامک را بررسی کن.'])->withInput(); }
+            try {
+                $this->otps->issue($mobile, 'login');
+            } catch (\Throwable $exception) {
+                // Keep the response indistinguishable for known and unknown accounts.
+                // Provider/rate-limit details stay in server-side reporting only.
+                if (!$exception instanceof \Illuminate\Validation\ValidationException) {
+                    report($exception);
+                }
+            }
         }
-        return back()->with('otp_notice', 'در صورت وجود حساب فعال برای این شماره، کد تایید ارسال شده است.')->with('otp_mobile', $mobile);
+
+        return back()
+            ->with('otp_notice', 'در صورت وجود حساب فعال برای این شماره، کد تأیید ارسال شده است.')
+            ->with('otp_mobile', $mobile);
     }
 
     public function verifyLoginOtp(VerifyOtpRequest $request): RedirectResponse

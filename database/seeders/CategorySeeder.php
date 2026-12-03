@@ -16,6 +16,7 @@ class CategorySeeder extends Seeder
             Category::updateOrCreate(['slug' => $slug], [
                 'name' => $row['title'], 'description' => $row['description'],
                 'image_path' => $row['image'], 'card_image_path' => $row['cardImage'] ?? $row['image'],
+                'tile_image_path' => $row['tileImage'] ?? $row['image'],
                 'features' => $row['features'] ?? [], 'is_active' => true, 'sort_order' => $order++,
             ]);
         }

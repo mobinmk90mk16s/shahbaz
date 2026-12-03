@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\Wishlist;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -47,4 +48,27 @@ class ShoppingPersistenceTest extends TestCase
             ->assertSessionHasErrors('size');
         $this->assertSame(0, CartItem::count());
     }
+    public function test_a_user_cannot_update_another_users_cart_item(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $product = Product::where('slug', 'linen-shirt')->firstOrFail();
+        $cart = Cart::create(['user_id' => $owner->id]);
+        $item = $cart->items()->create([
+            'product_id' => $product->id,
+            'line_hash' => hash('sha256', $product->id.'||'),
+            'quantity' => 1,
+        ]);
+
+        $this->actingAs($otherUser)
+            ->patch(route('cart.items.update', $item), ['quantity' => 5])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('cart_items', [
+            'id' => $item->id,
+            'cart_id' => $cart->id,
+            'quantity' => 1,
+        ]);
+    }
+
 }

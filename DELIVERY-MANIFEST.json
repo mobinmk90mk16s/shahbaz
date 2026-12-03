@@ -1,0 +1,8 @@
+{
+  "name": "SHAHBAZ Inline Blade CSS/JS delivery",
+  "policy": "No standalone project .css or .js files; page/component styles and scripts are inline in Blade.",
+  "resources_blade_count": 16,
+  "public_image_count": 33,
+  "standalone_css_files": 0,
+  "standalone_js_files": 0
+}

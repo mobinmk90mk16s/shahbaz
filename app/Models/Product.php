@@ -22,7 +22,13 @@ class Product extends Model
     public function inventoryMovements(): HasMany { return $this->hasMany(InventoryMovement::class); }
     public function cartItems(): HasMany { return $this->hasMany(CartItem::class); }
     public function wishlistItems(): HasMany { return $this->hasMany(WishlistItem::class); }
-    public function scopeActive(Builder $query): Builder { return $query->where('is_active', true)->whereHas('category', fn ($q) => $q->where('is_active', true)); }
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where(fn (Builder $published) => $published->whereNull('published_at')->orWhere('published_at', '<=', now()))
+            ->whereHas('category', fn (Builder $category) => $category->where('is_active', true));
+    }
     public function getDiscountPercentAttribute(): int
     {
         if (!$this->compare_at_price || $this->compare_at_price <= $this->price) return 0;

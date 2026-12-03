@@ -4,6 +4,7 @@ namespace App\Services\Wishlist;
 
 use App\Models\Product;
 use App\Models\Wishlist;
+use App\Models\WishlistItem;
 use App\Services\Cart\GuestIdentity;
 use Illuminate\Support\Facades\DB;
 
@@ -26,9 +27,39 @@ class WishlistService
     public function remove(Product $product): void { $this->current()?->items()->detach($product->id); }
     public function toggle(Product $product): bool
     {
-        $wishlist = $this->current(true);
-        if ($wishlist->items()->whereKey($product->id)->exists()) { $wishlist->items()->detach($product->id); return false; }
-        $wishlist->items()->syncWithoutDetaching([$product->id]); return true;
+        return DB::transaction(function () use ($product): bool {
+            $wishlist = $this->current(true);
+            $wishlist = Wishlist::query()->lockForUpdate()->findOrFail($wishlist->id);
+
+            if ($wishlist->items()->whereKey($product->id)->exists()) {
+                $wishlist->items()->detach($product->id);
+                return false;
+            }
+
+            $wishlist->items()->syncWithoutDetaching([$product->id]);
+            return true;
+        });
+    }
+
+    public function count(): int
+    {
+        $wishlistQuery = Wishlist::query();
+
+        if ($user = auth()->user()) {
+            $wishlistQuery->where('user_id', $user->id);
+        } else {
+            $hash = $this->guest->hash();
+            if (!$hash) return 0;
+            $wishlistQuery->where('guest_token_hash', $hash);
+        }
+
+        $wishlistId = $wishlistQuery->value('id');
+        if (!$wishlistId) return 0;
+
+        return (int) WishlistItem::query()
+            ->where('wishlist_id', $wishlistId)
+            ->whereHas('product', fn ($query) => $query->active())
+            ->count();
     }
     public function importLegacy(array $ids): int
     {

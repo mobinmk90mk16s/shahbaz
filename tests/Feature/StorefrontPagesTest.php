@@ -31,4 +31,12 @@ class StorefrontPagesTest extends TestCase
     {
         $this->get(route('storefront.search', ['q' => 'لینن']))->assertOk()->assertSee('پیراهن لینن یقه‌دار');
     }
+    public function test_homepage_uses_the_dedicated_category_tile_images(): void
+    {
+        $this->get(route('storefront.home'))
+            ->assertOk()
+            ->assertSee('catalog-men.webp')
+            ->assertSee('catalog-women.webp');
+    }
+
 }

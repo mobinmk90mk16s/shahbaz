@@ -2,8 +2,8 @@
 
 return [
     'otp' => [
-        'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 5),
-        'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
+        'ttl_minutes' => max(1, min(15, (int) env('OTP_TTL_MINUTES', 5))),
+        'max_attempts' => max(1, min(10, (int) env('OTP_MAX_ATTEMPTS', 5))),
     ],
     'sms' => [
         'driver' => env('SMS_DRIVER', 'http'),

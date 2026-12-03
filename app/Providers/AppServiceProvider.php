@@ -24,12 +24,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('otp-send', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
         RateLimiter::for('otp-verify', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
 
-        View::composer('layouts.storefront', function ($view) {
-            $cart = app(\App\Services\Cart\CartService::class)->current();
-            $wishlist = app(\App\Services\Wishlist\WishlistService::class)->current();
+        View::composer('layouts.storefront', function ($view): void {
             $view->with([
-                'cartCount' => $cart ? $cart->quantity : 0,
-                'wishlistCount' => $wishlist ? $wishlist->items->count() : 0,
+                'cartCount' => app(\App\Services\Cart\CartService::class)->quantity(),
+                'wishlistCount' => app(\App\Services\Wishlist\WishlistService::class)->count(),
             ]);
         });
     }

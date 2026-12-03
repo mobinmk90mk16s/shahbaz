@@ -1,8 +1,11 @@
 Options -Indexes
-DirectoryIndex index.html
-AddType image/svg+xml .svg
-<IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|svg|webp|avif)$">
-    Header set X-Content-Type-Options "nosniff"
-  </FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Recommended: configure the web server DocumentRoot directly to /public.
+    # This fallback supports shared-host/XAMPP setups pointing at the project root
+    # without exposing .env, vendor, app, routes or other source files.
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

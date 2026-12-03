@@ -23,8 +23,8 @@ class StorefrontController extends Controller
     {
         return view('storefront.home', [
             'categories' => Category::query()->where('is_active', true)->orderBy('sort_order')->get(),
-            'featuredProducts' => Product::query()->active()->with('category')->orderByDesc('is_featured')->orderBy('sort_order')->limit(8)->get(),
-            'limitedProducts' => Product::query()->active()->where('is_limited_collection', true)->with('category')->orderBy('sort_order')->limit(8)->get(),
+            'featuredProducts' => Product::query()->active()->with('category')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get(),
+            'limitedProducts' => Product::query()->active()->where('is_limited_collection', true)->with('category')->orderBy('sort_order')->limit(4)->get(),
             'savedProductIds' => $this->savedProductIds(),
         ]);
     }

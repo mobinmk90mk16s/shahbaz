@@ -12,7 +12,8 @@
         "پیراهن و پولوشرت",
         "شلوار و جین",
         "لباس‌های راحتی"
-      ]
+      ],
+      "tileImage": "assets/images/categories/catalog-men.webp"
     },
     "women": {
       "title": "پوشاک زنانه",
@@ -26,7 +27,8 @@
         "مانتو و تونیک",
         "بلوز و پیراهن",
         "شلوار و دامن"
-      ]
+      ],
+      "tileImage": "assets/images/categories/catalog-women.webp"
     },
     "kids": {
       "title": "پوشاک بچگانه",
@@ -40,7 +42,8 @@
         "ست راحتی",
         "تی‌شرت و هودی",
         "لباس فصل"
-      ]
+      ],
+      "tileImage": "assets/images/categories/catalog-kids.webp"
     },
     "bags-shoes": {
       "title": "کیف و کفش",
@@ -54,7 +57,8 @@
         "کیف دستی و دوشی",
         "کتانی روزمره",
         "کفش کلاسیک"
-      ]
+      ],
+      "tileImage": "assets/images/categories/catalog-bags-shoes.webp"
     }
   },
   "products": [

@@ -25,20 +25,54 @@ class CartService
         return $cart?->load('items.product.category');
     }
 
+    public function quantity(): int
+    {
+        $cartQuery = Cart::query();
+
+        if ($user = auth()->user()) {
+            $cartQuery->where('user_id', $user->id);
+        } else {
+            $hash = $this->guest->hash();
+            if (!$hash) return 0;
+            $cartQuery->where('guest_token_hash', $hash);
+        }
+
+        $cartId = $cartQuery->value('id');
+        if (!$cartId) return 0;
+
+        return (int) CartItem::query()
+            ->where('cart_id', $cartId)
+            ->whereHas('product', fn ($query) => $query->active())
+            ->sum('quantity');
+    }
+
     public function add(Product $product, int $quantity = 1, ?string $size = null, ?string $color = null): Cart
     {
         if (!$product->is_active) throw ValidationException::withMessages(['product_id' => 'این محصول در دسترس نیست.']);
         $size = $this->allowedChoice($size, $product->sizes, 'size');
         $color = $this->allowedChoice($color, $product->colors, 'color');
-        $cart = $this->current(true);
         $lineHash = hash('sha256', $product->id.'|'.($size ?? '').'|'.($color ?? ''));
-        $item = CartItem::query()->firstOrNew(['cart_id' => $cart->id, 'line_hash' => $lineHash]);
-        $item->product_id = $product->id;
-        $item->selected_size = $size;
-        $item->selected_color = $color;
-        $item->quantity = min(99, ((int) $item->quantity) + max(1, min(99, $quantity)));
-        $item->save();
-        return $cart->load('items.product.category');
+        $increment = max(1, min(99, $quantity));
+
+        return DB::transaction(function () use ($product, $size, $color, $lineHash, $increment): Cart {
+            $cart = $this->current(true);
+            $cart = Cart::query()->lockForUpdate()->findOrFail($cart->id);
+            $item = $cart->items()->where('line_hash', $lineHash)->lockForUpdate()->first();
+
+            if ($item) {
+                $item->update(['quantity' => min(99, (int) $item->quantity + $increment)]);
+            } else {
+                $cart->items()->create([
+                    'product_id' => $product->id,
+                    'line_hash' => $lineHash,
+                    'selected_size' => $size,
+                    'selected_color' => $color,
+                    'quantity' => $increment,
+                ]);
+            }
+
+            return $cart->load('items.product.category');
+        });
     }
 
     private function allowedChoice(?string $value, ?array $allowed, string $field): ?string
