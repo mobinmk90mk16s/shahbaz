@@ -1,0 +1,233 @@
+/* =========================================
+   SHAHBAZ ADMIN - CUSTOM OVERRIDES
+========================================= */
+
+/* تب‌هایی که هنوز پیاده‌سازی نشده‌اند */
+
+.nav-link-disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+    user-select: none;
+    pointer-events: none;
+}
+
+.nav-link-disabled em {
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+
+/* دکمه خروج مدیر */
+
+.admin-logout-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.admin-logout-button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #ffffff20;
+    border-radius: 9px;
+    background: #ffffff0b;
+    color: #d5ddd4;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-logout-button:hover {
+    background: #ffffff1a;
+    color: #ffffff;
+}
+
+
+/* خلاصه فروش */
+
+.sales-summary {
+    display: grid;
+    gap: 0;
+}
+
+.sales-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.sales-summary-row:last-child {
+    border-bottom: 0;
+}
+
+.sales-summary-row div {
+    display: grid;
+    gap: 5px;
+}
+
+.sales-summary-row span {
+    color: #626c61;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sales-summary-row small {
+    color: #999d94;
+    font-size: 9px;
+}
+
+.sales-summary-row strong {
+    color: var(--olive);
+    font-size: 17px;
+    font-weight: 800;
+    text-align: left;
+    direction: ltr;
+    overflow-wrap: anywhere;
+}
+
+
+/* وضعیت موجودی */
+
+.inventory-summary {
+    display: grid;
+}
+
+.inventory-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    color: #626c61;
+}
+
+.inventory-summary-row:last-child {
+    border-bottom: 0;
+}
+
+.inventory-summary-row strong {
+    color: var(--olive);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.warning-text {
+    color: #b08a50 !important;
+}
+
+.danger-text {
+    color: #b66f60 !important;
+}
+
+
+/* توضیحات داشبورد */
+
+.dashboard-note {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--soft);
+    color: #858b80;
+    font-size: 9px;
+    line-height: 2;
+}
+
+
+/* جدول سفارش‌ها */
+
+.latest-orders-panel {
+    margin-top: 15px;
+}
+
+.latest-orders-panel table {
+    min-width: 800px;
+}
+
+.latest-orders-panel th {
+    white-space: nowrap;
+}
+
+.latest-orders-panel td {
+    vertical-align: middle;
+}
+
+.latest-orders-panel td strong {
+    color: var(--olive);
+    font-weight: 700;
+}
+
+
+/* وضعیت خالی جدول */
+
+.empty-state {
+    padding: 28px 12px;
+    text-align: center;
+    color: #999d94;
+    font-size: 11px;
+}
+
+
+/* دکمه‌های غیرفعال */
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+
+/* حالت تاریک */
+
+body.dark .sales-summary-row {
+    border-color: #344238;
+}
+
+body.dark .sales-summary-row span,
+body.dark .inventory-summary-row {
+    color: #c4cec4;
+}
+
+body.dark .sales-summary-row strong,
+body.dark .inventory-summary-row strong {
+    color: #d6dfd3;
+}
+
+body.dark .dashboard-note {
+    background: #26352a;
+    color: #b4c0b5;
+}
+
+body.dark .latest-orders-panel td {
+    color: #d1dbd1;
+}
+
+
+/* موبایل */
+
+@media (max-width: 740px) {
+
+    .sales-summary-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .sales-summary-row strong {
+        font-size: 16px;
+        text-align: right;
+    }
+
+    .inventory-summary-row {
+        font-size: 10px;
+    }
+
+    .admin-logout-button {
+        width: 31px;
+        height: 31px;
+    }
+
+}

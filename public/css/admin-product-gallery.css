@@ -1,0 +1,162 @@
+
+.product-gallery-management {
+    overflow: hidden;
+}
+
+.gallery-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    margin-bottom: 28px;
+    border: 1px dashed #b6b99b;
+    border-radius: 16px;
+    background: #f8f7f0;
+}
+
+.gallery-upload-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.gallery-upload-content strong {
+    display: block;
+    color: #333b29;
+    margin-bottom: 7px;
+}
+
+.gallery-upload-content p,
+.gallery-upload-content small {
+    display: block;
+    color: #777966;
+    margin: 4px 0;
+    font-size: 13px;
+}
+
+.gallery-upload-form input[type="file"] {
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid #dedecf;
+    border-radius: 10px;
+    background: #fff;
+    color: #424535;
+}
+
+.gallery-upload-form button {
+    align-self: flex-start;
+    border: 0;
+    cursor: pointer;
+}
+
+.gallery-management-grid {
+    align-items: start;
+}
+
+.gallery-managed-item {
+    overflow: hidden;
+    border: 1px solid #e8e5d9;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.gallery-managed-item img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+}
+
+.gallery-primary-label,
+.gallery-secondary-label {
+    display: inline-flex;
+    margin: 12px 12px 4px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.gallery-primary-label {
+    background: #e8eddd;
+    color: #4c6137;
+}
+
+.gallery-secondary-label {
+    background: #f0eee6;
+    color: #77745e;
+}
+
+.gallery-image-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+}
+
+.gallery-image-actions form {
+    margin: 0;
+}
+
+.gallery-order-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.gallery-action-btn,
+.gallery-delete-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #dedecf;
+    border-radius: 8px;
+    background: #f8f7f1;
+    color: #505442;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.gallery-action-btn:hover:not(:disabled) {
+    background: #e9ebdd;
+}
+
+.gallery-action-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.gallery-delete-btn {
+    border-color: #ead4d0;
+    background: #fff7f5;
+    color: #a34d40;
+}
+
+.gallery-delete-btn:hover {
+    background: #fbe8e4;
+}
+
+.gallery-error {
+    color: #a33e32;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .gallery-upload-form {
+        padding: 15px;
+    }
+
+    .gallery-upload-content {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .gallery-managed-item img {
+        height: 170px;
+    }
+
+    .gallery-order-actions {
+        flex-direction: column;
+    }
+}

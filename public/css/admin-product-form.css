@@ -1,0 +1,719 @@
+
+/* =========================================
+   SHAHBAZ ADMIN
+   PRODUCT CREATE / EDIT FORM
+========================================= */
+
+.product-editor-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.product-editor-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.product-editor-heading h1 {
+    margin: 8px 0;
+    color: var(--ink);
+    font-size: 23px;
+    font-weight: 850;
+}
+
+.product-editor-heading p,
+.product-editor-intro p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2;
+}
+
+.product-editor-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--olive);
+    background: var(--white);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-editor-back:hover {
+    background: var(--soft);
+}
+
+.product-editor-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 17px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.product-editor-intro strong {
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.product-editor-step {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: var(--soft);
+    color: var(--olive);
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+
+/* ساختار کارت‌ها */
+
+.product-form-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.product-form-card {
+    padding: 21px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--white);
+}
+
+.product-form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--line);
+}
+
+.form-section-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: var(--soft);
+    color: var(--olive);
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.product-form-section-heading h2 {
+    margin: 0 0 5px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.product-form-section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+
+/* گرید فرم */
+
+.product-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.product-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.product-input-group.full {
+    grid-column: 1 / -1;
+}
+
+.product-input-group > label {
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.required {
+    color: #b66f60;
+}
+
+.product-input-group input,
+.product-input-group select,
+.product-input-group textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    outline: none;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.product-input-group textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 2;
+}
+
+.product-input-group input:focus,
+.product-input-group select:focus,
+.product-input-group textarea:focus {
+    border-color: var(--sand);
+    box-shadow: 0 0 0 3px rgba(183, 165, 138, .13);
+}
+
+.product-input-group input::placeholder,
+.product-input-group textarea::placeholder {
+    color: #a4a69e;
+    opacity: 1;
+}
+
+.product-input-group input[type="number"] {
+    direction: ltr;
+    text-align: right;
+}
+
+.field-help {
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.9;
+}
+
+.field-error {
+    color: #b34f45;
+    font-size: 9px;
+    line-height: 1.8;
+}
+
+
+/* قیمت */
+
+.price-input-wrapper {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--cream);
+}
+
+.price-input-wrapper input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.price-input-wrapper input:focus {
+    box-shadow: none;
+}
+
+.price-input-wrapper span {
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    border-right: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+
+/* رنگ و سایز */
+
+.dynamic-field-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dynamic-field-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.dynamic-field-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.dynamic-remove-btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 39px;
+    border: 1px solid #efdcd9;
+    border-radius: 9px;
+    background: #fbf1ef;
+    color: #a85e54;
+    font-family: inherit;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.dynamic-add-btn {
+    align-self: flex-start;
+    margin-top: 9px;
+    padding: 7px 10px;
+    border: 1px dashed var(--sand);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--olive);
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.dynamic-add-btn:hover {
+    background: var(--soft);
+}
+
+.product-form-note {
+    margin-top: 18px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: var(--soft);
+    color: #737b6d;
+    font-size: 9px;
+    line-height: 2;
+}
+
+
+/* آپلود تصویر */
+
+.image-upload-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 145px;
+    overflow: hidden;
+    border: 1px dashed var(--sand);
+    border-radius: 12px;
+    background: var(--cream);
+}
+
+.image-upload-area input {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.image-upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.image-upload-content > span {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: #e9eee6;
+    color: var(--olive);
+    font-size: 22px;
+}
+
+.image-upload-content strong {
+    color: var(--olive);
+    font-size: 11px;
+}
+
+.image-upload-content small {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.main-image-preview {
+    display: flex;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.main-image-preview:empty {
+    display: none;
+}
+
+.main-image-preview img {
+    width: 125px;
+    height: 145px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.gallery-file-input {
+    background: var(--cream) !important;
+    cursor: pointer;
+}
+
+.existing-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 15px;
+}
+
+.existing-gallery > strong {
+    color: var(--ink);
+    font-size: 10px;
+}
+
+.gallery-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.gallery-preview-grid:empty {
+    display: none;
+}
+
+.gallery-preview-grid img {
+    width: 85px;
+    height: 95px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--soft);
+    object-fit: cover;
+}
+
+
+/* موجودی */
+
+.product-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--cream);
+    cursor: pointer;
+}
+
+.product-toggle-row > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.custom-toggle {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 39px;
+    height: 22px;
+    border-radius: 20px;
+    background: #c8c9c1;
+    transition: background .2s;
+}
+
+.custom-toggle::after {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+    transition: transform .2s;
+}
+
+.product-toggle-row > input:checked + .custom-toggle {
+    background: var(--olive);
+}
+
+.product-toggle-row > input:checked + .custom-toggle::after {
+    transform: translateX(-17px);
+}
+
+.product-toggle-row > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.product-toggle-row strong {
+    color: var(--ink);
+    font-size: 10px;
+}
+
+.product-toggle-row small {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.product-inventory-fields {
+    margin-top: 17px;
+}
+
+.product-check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.product-check-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--olive);
+}
+
+.product-inventory-fields > .product-check-row {
+    margin-top: 17px;
+}
+
+
+/* انتشار و SEO */
+
+.product-checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.product-checkbox-grid .product-check-row {
+    min-height: 42px;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--cream);
+    line-height: 1.8;
+}
+
+.product-seo-fields {
+    margin-top: 5px;
+}
+
+
+/* دکمه‌های پایین فرم */
+
+.product-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.product-form-submit,
+.product-form-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 43px;
+    padding: 10px 19px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.product-form-submit {
+    background: var(--olive);
+    color: #fff;
+}
+
+.product-form-submit:hover {
+    background: var(--deep);
+}
+
+.product-form-cancel {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+}
+
+
+/* خطاهای کلی */
+
+.product-form-global-error {
+    padding: 13px 15px;
+    border: 1px solid #e9c9c5;
+    border-radius: 10px;
+    background: #fbefed;
+    color: #91483f;
+    font-size: 10px;
+    line-height: 2;
+}
+
+.product-form-global-error ul {
+    margin: 5px 0 0;
+    padding-right: 20px;
+}
+
+
+/* حالت تاریک */
+
+body.dark .product-form-card,
+body.dark .product-editor-intro,
+body.dark .product-form-footer {
+    border-color: #344238;
+    background: #202c23;
+}
+
+body.dark .product-editor-heading h1,
+body.dark .product-form-section-heading h2,
+body.dark .product-editor-intro strong,
+body.dark .product-input-group > label,
+body.dark .product-toggle-row strong,
+body.dark .product-check-row {
+    color: #e0e8de;
+}
+
+body.dark .product-editor-heading p,
+body.dark .product-form-section-heading p,
+body.dark .product-editor-intro p {
+    color: #b7c1b4;
+}
+
+body.dark .product-input-group input,
+body.dark .product-input-group select,
+body.dark .product-input-group textarea,
+body.dark .price-input-wrapper,
+body.dark .product-toggle-row,
+body.dark .product-checkbox-grid .product-check-row {
+    border-color: #405044;
+    background: #26342a;
+    color: #e0e8de;
+}
+
+body.dark .product-form-section-heading,
+body.dark .product-checkbox-grid,
+body.dark .price-input-wrapper span {
+    border-color: #344238;
+}
+
+body.dark .product-form-note {
+    background: #29372d;
+    color: #c1ccbd;
+}
+
+body.dark .product-form-cancel {
+    border-color: #405044;
+    color: #d0d9ce;
+}
+
+
+/* واکنش‌گرایی */
+
+@media (max-width: 900px) {
+    .product-checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 740px) {
+    .product-editor-heading {
+        flex-direction: column;
+    }
+
+    .product-editor-heading h1 {
+        font-size: 20px;
+    }
+
+    .product-editor-back {
+        width: 100%;
+    }
+
+    .product-form-card {
+        padding: 15px;
+    }
+
+    .product-form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .product-input-group.full {
+        grid-column: auto;
+    }
+
+    .product-form-footer {
+        flex-direction: column-reverse;
+    }
+
+    .product-form-submit,
+    .product-form-cancel {
+        width: 100%;
+    }
+
+    .product-editor-intro {
+        align-items: flex-start;
+    }
+}
+
+.product-editor-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 740px) {
+    .product-editor-heading-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .product-editor-heading-actions a {
+        width: 100%;
+        justify-content: center;
+    }
+}
