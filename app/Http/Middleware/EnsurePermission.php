@@ -8,10 +8,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsurePermission
 {
-    public function handle(Request $request, Closure $next, string $permission): Response
-    {
-        $user = $request->user();
-        abort_unless($user && ($user->isSuperAdmin() || $user->hasPermission($permission)), 403);
+    public function handle(
+        Request $request,
+        Closure $next,
+        string $permission
+    ): Response {
+        $admin = $request->user('admin');
+
+        abort_unless(
+            $admin && ($admin->isSuperAdmin() || $admin->hasPermission($permission)),
+            403
+        );
+
         return $next($request);
     }
 }

@@ -65,6 +65,24 @@
             </a>
         @endif
 
+        @if(
+            auth()->user()->isSuperAdmin()
+            || auth()->user()->hasPermission('users.manage')
+        )
+            <a
+                href="{{ route('admin.customers.index') }}"
+                class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
+                <span>♙</span>
+                مشتریان
+            </a>
+        @else
+            <span class="nav-link nav-link-disabled" aria-disabled="true">
+                <span>♙</span>
+                مشتریان
+                <em>بدون دسترسی</em>
+            </span>
+        @endif
+
         <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>▤</span>
             سفارش‌ها
@@ -74,12 +92,6 @@
         <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>↩</span>
             مرجوعی و تعویض
-            <em>به‌زودی</em>
-        </span>
-
-        <span class="nav-link nav-link-disabled" aria-disabled="true">
-            <span>♙</span>
-            مشتریان
             <em>به‌زودی</em>
         </span>
 

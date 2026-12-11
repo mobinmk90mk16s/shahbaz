@@ -8,11 +8,18 @@ use Illuminate\Http\Request;
 
 class AdminActivityLogger
 {
-    public function record(string $action, ?Model $subject = null, array $metadata = [], ?Request $request = null): AdminActivityLog
-    {
+    public function record(
+        string $action,
+        ?Model $subject = null,
+        array $metadata = [],
+        ?Request $request = null
+    ): AdminActivityLog {
         $request ??= request();
+        $admin = $request->user('admin');
+
         return AdminActivityLog::create([
-            'user_id' => $request->user()?->id,
+            'admin_id' => $admin?->getAuthIdentifier(),
+            'user_id' => null,
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),

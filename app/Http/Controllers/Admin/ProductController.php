@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\User;
+use App\Models\Admin;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -581,11 +581,11 @@ class ProductController extends Controller
             return;
         }
 
-        $actor = $request->user();
+    $actor = $request->user('admin');
 
-        if (! ($actor instanceof User)) {
-            abort(401);
-        }
+if (! ($actor instanceof Admin)) {
+    abort(401);
+}
 
         $quantity = (int) $request->input(
             'inventory_quantity',

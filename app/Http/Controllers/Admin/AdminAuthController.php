@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminPasswordRequest;
 use App\Http\Requests\MobileRequest;
 use App\Http\Requests\VerifyOtpRequest;
-use App\Models\User;
+use App\Models\Admin;
 use App\Services\Admin\AdminActivityLogger;
 use App\Services\Admin\AdminOtpService;
 use Illuminate\Http\RedirectResponse;
@@ -23,12 +25,8 @@ class AdminAuthController extends Controller
 
     public function showMobileForm(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            return Auth::user()->isAdminMember()
-                ? redirect()->route('admin.dashboard')
-                : redirect()->route('storefront.home')->withErrors([
-                    'mobile' => 'ابتدا از حساب کاربری فروشگاه خارج شو.'
-                ]);
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
         }
 
         return view('admin.auth.mobile');
@@ -36,16 +34,14 @@ class AdminAuthController extends Controller
 
     public function requestOtp(MobileRequest $request): RedirectResponse
     {
-        if (Auth::check()) {
-            return redirect()->route('storefront.home')->withErrors([
-                'mobile' => 'ابتدا از حساب فعلی خارج شو.'
-            ]);
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
         }
 
         $mobile = $request->validated('mobile');
-        $user = $this->findActiveAdminByMobile($mobile);
+        $admin = $this->findActiveAdminByMobile($mobile);
 
-        if ($user) {
+        if ($admin) {
             try {
                 $this->otps->issue($mobile);
             } catch (\Throwable $exception) {
@@ -59,7 +55,7 @@ class AdminAuthController extends Controller
 
         $request->session()->forget([
             'admin_login.verified_mobile',
-            'admin_login.verified_at'
+            'admin_login.verified_at',
         ]);
 
         return redirect()->route('admin.login.otp')->with(
@@ -88,7 +84,6 @@ class AdminAuthController extends Controller
     public function verifyOtp(VerifyOtpRequest $request): RedirectResponse
     {
         $data = $request->validated();
-
         $expectedMobile = $request->session()->get('admin_login.mobile');
 
         if (
@@ -96,7 +91,7 @@ class AdminAuthController extends Controller
             ! hash_equals($expectedMobile, $data['mobile'])
         ) {
             return redirect()->route('admin.login')->withErrors([
-                'mobile' => 'فرایند ورود منقضی شده است. دوباره شروع کن.'
+                'mobile' => 'فرایند ورود منقضی شده است. دوباره شروع کن.',
             ]);
         }
 
@@ -108,27 +103,19 @@ class AdminAuthController extends Controller
             report($exception);
 
             return back()->withErrors([
-                'code' => 'تأیید کد انجام نشد. دوباره تلاش کن.'
+                'code' => 'تأیید کد انجام نشد. دوباره تلاش کن.',
             ]);
         }
 
         if (! $this->findActiveAdminByMobile($data['mobile'])) {
             return redirect()->route('admin.login')->withErrors([
-                'mobile' => 'حساب مدیریتی فعال و تأییدشده‌ای برای این شماره پیدا نشد.'
+                'mobile' => 'حساب مدیریتی فعال و تأییدشده‌ای برای این شماره پیدا نشد.',
             ]);
         }
 
         $request->session()->regenerate();
-
-        $request->session()->put(
-            'admin_login.verified_mobile',
-            $data['mobile']
-        );
-
-        $request->session()->put(
-            'admin_login.verified_at',
-            now()->timestamp
-        );
+        $request->session()->put('admin_login.verified_mobile', $data['mobile']);
+        $request->session()->put('admin_login.verified_at', now()->timestamp);
 
         return redirect()->route('admin.login.password');
     }
@@ -138,11 +125,11 @@ class AdminAuthController extends Controller
         if (! $this->hasFreshOtpVerification($request)) {
             $request->session()->forget([
                 'admin_login.verified_mobile',
-                'admin_login.verified_at'
+                'admin_login.verified_at',
             ]);
 
             return redirect()->route('admin.login')->withErrors([
-                'mobile' => 'ابتدا شماره موبایل را تأیید کن.'
+                'mobile' => 'ابتدا شماره موبایل را تأیید کن.',
             ]);
         }
 
@@ -152,15 +139,14 @@ class AdminAuthController extends Controller
     public function passwordLogin(
         AdminPasswordRequest $request
     ): RedirectResponse {
-
         if (! $this->hasFreshOtpVerification($request)) {
             $request->session()->forget([
                 'admin_login.verified_mobile',
-                'admin_login.verified_at'
+                'admin_login.verified_at',
             ]);
 
             return redirect()->route('admin.login')->withErrors([
-                'mobile' => 'مهلت تأیید شماره تمام شده است.'
+                'mobile' => 'مهلت تأیید شماره تمام شده است.',
             ]);
         }
 
@@ -168,96 +154,79 @@ class AdminAuthController extends Controller
             'admin_login.verified_mobile'
         );
 
-        $rateKey = 'admin-password-login:'
-            . $request->ip() . ':' . $mobile;
+        $rateKey = 'admin-password-login:' . $request->ip() . ':' . $mobile;
 
         if (RateLimiter::tooManyAttempts($rateKey, 5)) {
             return back()->withErrors([
-                'password' => 'تعداد تلاش‌ها بیش از حد مجاز است.'
+                'password' => 'تعداد تلاش‌ها بیش از حد مجاز است.',
             ]);
         }
 
-        $user = $this->findActiveAdminByMobile($mobile);
+        $admin = $this->findActiveAdminByMobile($mobile);
 
         if (
-            ! $user ||
-            ! Hash::check($request->validated('password'), $user->password)
+            ! $admin ||
+            ! Hash::check($request->validated('password'), $admin->password)
         ) {
             RateLimiter::hit($rateKey, 300);
 
             return back()->withErrors([
-                'password' => 'رمز عبور صحیح نیست.'
+                'password' => 'رمز عبور صحیح نیست.',
             ]);
         }
 
         RateLimiter::clear($rateKey);
 
-        Auth::login($user);
+        Auth::guard('admin')->login($admin);
+        Auth::shouldUse('admin');
 
         $request->session()->regenerate();
         $request->session()->forget('admin_login');
 
         $this->activityLogger->record(
             'admin.login',
-            $user,
+            $admin,
             ['method' => 'otp_and_password'],
             $request
         );
 
-        return redirect()->intended(
-            route('admin.dashboard')
-        );
+        return redirect()->intended(route('admin.dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        $user = $request->user();
+        $admin = Auth::guard('admin')->user();
 
-        if ($user) {
+        if ($admin) {
             $this->activityLogger->record(
                 'admin.logout',
-                $user,
+                $admin,
                 [],
                 $request
             );
         }
 
-        Auth::logout();
+        Auth::guard('admin')->logout();
 
-        $request->session()->invalidate();
+        // فقط نشست مدیر خارج می‌شود؛ guard مشتری جداست.
+        $request->session()->regenerate();
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
     }
 
-    private function findActiveAdminByMobile(string $mobile): ?User
+    private function findActiveAdminByMobile(string $mobile): ?Admin
     {
-        return User::query()
+        return Admin::query()
             ->where('mobile', $mobile)
             ->where('is_active', true)
             ->whereNotNull('mobile_verified_at')
-            ->whereHas(
-                'roles',
-                fn ($query) => $query->whereIn(
-                    'slug',
-                    [
-                        'super_admin',
-                        'super-admin',
-                        'store_manager',
-                        'section-manager',
-                        'order_staff',
-                    ]
-                )
-            )
             ->first();
     }
 
     private function hasFreshOtpVerification(Request $request): bool
     {
-        $mobile = $request->session()->get(
-            'admin_login.verified_mobile'
-        );
-
+        $mobile = $request->session()->get('admin_login.verified_mobile');
         $verifiedAt = (int) $request->session()->get(
             'admin_login.verified_at',
             0

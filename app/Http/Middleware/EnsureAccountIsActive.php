@@ -11,11 +11,21 @@ class EnsureAccountIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && !$request->user()->is_active) {
-            Auth::logout();
-            $request->session()->invalidate();
+        $isAdminRoute = $request->routeIs('admin.*');
+        $guard = $isAdminRoute ? 'admin' : 'customer';
+        $user = Auth::guard($guard)->user();
+
+        if ($user && ! $user->is_active) {
+            Auth::guard($guard)->logout();
+
+            $request->session()->regenerate();
             $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['mobile' => 'این حساب کاربری غیرفعال شده است.']);
+
+            $route = $isAdminRoute ? 'admin.login' : 'login';
+
+            return redirect()->route($route)->withErrors([
+                'mobile' => 'این حساب کاربری غیرفعال شده است.',
+            ]);
         }
 
         return $next($request);

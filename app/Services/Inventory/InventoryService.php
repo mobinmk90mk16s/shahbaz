@@ -2,10 +2,10 @@
 
 namespace App\Services\Inventory;
 
+use App\Models\Admin;
 use App\Models\Inventory;
 use App\Models\InventoryMovement;
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -20,7 +20,7 @@ class InventoryService
         int $quantity,
         int $lowStockThreshold,
         bool $allowBackorder,
-        User $actor,
+        Admin $actor,
         ?string $note = null
     ): Inventory {
         if ($quantity < 0 || $lowStockThreshold < 0) {
@@ -80,7 +80,7 @@ class InventoryService
         int $targetQuantity,
         int $lowStockThreshold,
         bool $allowBackorder,
-        User $actor,
+        Admin $actor,
         ?string $note = null
     ): Inventory {
         if ($targetQuantity < 0 || $lowStockThreshold < 0) {
@@ -166,7 +166,7 @@ class InventoryService
     public function receive(
         Product $product,
         int $quantity,
-        User $actor,
+        Admin $actor,
         ?string $note = null
     ): Inventory {
         if ($quantity <= 0) {
@@ -190,7 +190,7 @@ class InventoryService
     public function issue(
         Product $product,
         int $quantity,
-        User $actor,
+        Admin $actor,
         ?string $note = null
     ): Inventory {
         if ($quantity <= 0) {
@@ -214,7 +214,7 @@ class InventoryService
     private function move(
         Product $product,
         int $delta,
-        User $actor,
+        Admin $actor,
         string $type,
         ?string $note
     ): Inventory {
@@ -300,7 +300,7 @@ class InventoryService
      */
     private function recordMovement(
         Product $product,
-        User $actor,
+        Admin $actor,
         string $type,
         int $delta,
         int $quantityAfter,
@@ -309,7 +309,8 @@ class InventoryService
     ): void {
         InventoryMovement::create([
             'product_id' => $product->id,
-            'user_id' => $actor->id,
+            'admin_id' => $actor->id,
+            'user_id' => null,
             'order_id' => null,
             'type' => $type,
             'quantity_delta' => $delta,
@@ -319,4 +320,3 @@ class InventoryService
         ]);
     }
 }
-

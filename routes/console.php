@@ -1,7 +1,7 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\Role;
-use App\Models\User;
 use App\Support\PhoneNormalizer;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -13,13 +13,30 @@ Artisan::command('inspire', function () {
 
 Artisan::command('shahbaz:make-super-admin {mobile}', function (string $mobile) {
     $mobile = PhoneNormalizer::normalize($mobile);
-    $user = User::where('mobile', $mobile)->first();
-    if (!$user || !$user->mobile_verified_at || !$user->is_active) {
-        $this->error('کاربر فعال و دارای شماره موبایل تأییدشده پیدا نشد. ابتدا حساب را بساز و شماره را تأیید کن.');
+
+    $admin = Admin::query()
+        ->where('mobile', $mobile)
+        ->first();
+
+    if (! $admin || ! $admin->mobile_verified_at || ! $admin->is_active) {
+        $this->error(
+            'حساب مدیریتی فعال و دارای شماره موبایل تأییدشده پیدا نشد.'
+        );
+
         return Command::FAILURE;
     }
-    $role = Role::where('slug', 'super-admin')->firstOrFail();
-    $role->users()->syncWithoutDetaching([$user->id]);
-    $this->info('نقش مدیر کل به کاربر موردنظر اختصاص داده شد.');
+
+    $admin->forceFill([
+        'role' => Admin::ROLE_SUPER_ADMIN,
+    ])->save();
+
+    $role = Role::query()
+        ->where('slug', 'super-admin')
+        ->firstOrFail();
+
+    $admin->roles()->syncWithoutDetaching([$role->id]);
+
+    $this->info('نقش مدیر کل به حساب مدیریتی موردنظر اختصاص داده شد.');
+
     return Command::SUCCESS;
-})->purpose('Assign the super-admin role to an existing verified account');
+})->purpose('Assign the super-admin role to an existing admin account');

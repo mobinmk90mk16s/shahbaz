@@ -5,12 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        if (!Schema::hasColumn('categories', 'tile_image_path')) {
+        if (! Schema::hasColumn('categories', 'tile_image_path')) {
             Schema::table('categories', function (Blueprint $table): void {
-                $table->string('tile_image_path')->nullable()->after('card_image_path');
+                $table->string('tile_image_path')
+                    ->nullable()
+                    ->after('card_image_path');
             });
         }
 
@@ -22,14 +25,15 @@ return new class extends Migration {
         ];
 
         foreach ($images as $slug => $path) {
-            if (DB::table('categories')->where('slug', $slug)->exists()) {
-                DB::table('categories')->where('slug', $slug)->update(['tile_image_path' => $path]);
-            }
+            DB::table('categories')
+                ->where('slug', $slug)
+                ->whereNull('tile_image_path')
+                ->update(['tile_image_path' => $path]);
         }
     }
 
     public function down(): void
     {
-        // This field is presentation metadata; preserve it on rollback to avoid data loss.
+        // در rollback، اطلاعات تصویر دسته‌ها حفظ می‌شود.
     }
 };

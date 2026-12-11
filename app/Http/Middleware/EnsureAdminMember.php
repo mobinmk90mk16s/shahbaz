@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Admin;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,9 +11,13 @@ class EnsureAdminMember
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
+        $admin = $request->user('admin');
 
-        if (! $user || ! $user->is_active || ! $user->isAdminMember()) {
+        if (
+            ! $admin instanceof Admin ||
+            ! $admin->is_active ||
+            ! $admin->isAdminMember()
+        ) {
             abort(403, 'شما اجازه دسترسی به پنل مدیریت را ندارید.');
         }
 
