@@ -1,8 +1,8 @@
-
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductGalleryController;
 use Illuminate\Support\Facades\Route;
@@ -70,8 +70,6 @@ Route::prefix('admin')
 
             /*
             | مدیریت محصولات
-            |
-            | دسترسی موردنیاز: catalog.manage
             */
 
             Route::resource('products', ProductController::class)
@@ -80,8 +78,6 @@ Route::prefix('admin')
 
             /*
             | مدیریت گالری تصاویر محصولات
-            |
-            | دسترسی موردنیاز: catalog.manage
             */
 
             Route::post(
@@ -114,6 +110,32 @@ Route::prefix('admin')
 
 
             /*
+            | مدیریت انبار
+            */
+
+            Route::get(
+                '/inventory',
+                [InventoryController::class, 'index']
+            )
+                ->name('inventory.index')
+                ->middleware('permission:inventory.manage');
+
+            Route::post(
+                '/inventory/{product}/receive',
+                [InventoryController::class, 'receive']
+            )
+                ->name('inventory.receive')
+                ->middleware('permission:inventory.manage');
+
+            Route::post(
+                '/inventory/{product}/issue',
+                [InventoryController::class, 'issue']
+            )
+                ->name('inventory.issue')
+                ->middleware('permission:inventory.manage');
+
+
+            /*
             | خروج مدیر
             */
 
@@ -126,5 +148,3 @@ Route::prefix('admin')
 
     });
 
-
-    

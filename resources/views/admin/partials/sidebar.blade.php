@@ -42,21 +42,28 @@
         </a>
 
         @if(
-        auth()->user()->isSuperAdmin()
-        || auth()->user()->hasPermission('catalog.manage')
+            auth()->user()->isSuperAdmin()
+            || auth()->user()->hasPermission('catalog.manage')
         )
-        <a
-            href="{{ route('admin.products.index') }}"
-            class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
-            <span>◇</span>
-            محصولات
-        </a>
+            <a
+                href="{{ route('admin.products.index') }}"
+                class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                <span>◇</span>
+                محصولات
+            </a>
         @endif
-        <span class="nav-link nav-link-disabled" aria-disabled="true">
-            <span>▣</span>
-            انبارداری
-            <em>به‌زودی</em>
-        </span>
+
+        @if(
+            auth()->user()->isSuperAdmin()
+            || auth()->user()->hasPermission('inventory.manage')
+        )
+            <a
+                href="{{ route('admin.inventory.index') }}"
+                class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}">
+                <span>▣</span>
+                انبارداری
+            </a>
+        @endif
 
         <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>▤</span>

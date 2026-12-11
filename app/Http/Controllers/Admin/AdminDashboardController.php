@@ -59,6 +59,9 @@ class AdminDashboardController extends Controller
                 ->get();
         }
 
+        // فهرست محصولات تک‌مانده
+        $lowStockProducts = collect();
+
         // آمار فروشگاه برای مدیران مجاز
         if (! $isOrderStaffOnly) {
 
@@ -99,6 +102,23 @@ class AdminDashboardController extends Controller
                     ->count(),
 
             ];
+
+            $lowStockProducts = Product::active()
+                ->with('inventory')
+                ->where('track_inventory', true)
+                ->whereHas('inventory', function ($query) {
+                    $query->whereRaw(
+                        '(quantity - reserved_quantity) <= 2'
+                    );
+                })
+                ->orderByRaw(
+                    '(SELECT quantity - reserved_quantity
+                      FROM inventories
+                      WHERE inventories.product_id = products.id
+                      LIMIT 1) ASC'
+                )
+                ->limit(8)
+                ->get();
         }
 
         return view('admin.dashboard', [
@@ -106,6 +126,7 @@ class AdminDashboardController extends Controller
             'latestOrders' => $latestOrders,
             'activities' => $activities,
             'isOrderStaffOnly' => $isOrderStaffOnly,
+            'lowStockProducts' => $lowStockProducts,
         ]);
     }
 }

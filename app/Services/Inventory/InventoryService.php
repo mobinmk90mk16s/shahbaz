@@ -73,7 +73,7 @@ class InventoryService
     }
 
     /**
-     * اصلاح موجودی محصول
+     * اصلاح موجودی نهایی محصول
      */
     public function adjust(
         Product $product,
@@ -102,7 +102,6 @@ class InventoryService
                 ->lockForUpdate()
                 ->first();
 
-            // فعال‌سازی کنترل موجودی برای محصولی که قبلاً موجودی نداشته است.
             if (! $inventory) {
                 $inventory = Inventory::create([
                     'product_id' => $product->id,
@@ -138,7 +137,6 @@ class InventoryService
             }
 
             $oldQuantity = (int) $inventory->quantity;
-
             $delta = $targetQuantity - $oldQuantity;
 
             $inventory->quantity = $targetQuantity;
@@ -146,7 +144,6 @@ class InventoryService
             $inventory->allow_backorder = $allowBackorder;
             $inventory->save();
 
-            // فقط در صورت تغییر واقعی تعداد، گردش ثبت می‌کنیم.
             if ($delta !== 0) {
                 $this->recordMovement(
                     $product,
@@ -158,6 +155,141 @@ class InventoryService
                     $note ?? 'اصلاح موجودی توسط مدیر'
                 );
             }
+
+            return $inventory;
+        });
+    }
+
+    /**
+     * افزایش موجودی محصول
+     */
+    public function receive(
+        Product $product,
+        int $quantity,
+        User $actor,
+        ?string $note = null
+    ): Inventory {
+        if ($quantity <= 0) {
+            throw ValidationException::withMessages([
+                'quantity' => 'تعداد کالای ورودی باید بیشتر از صفر باشد.',
+            ]);
+        }
+
+        return $this->move(
+            $product,
+            $quantity,
+            $actor,
+            'receipt',
+            $note
+        );
+    }
+
+    /**
+     * کاهش موجودی محصول
+     */
+    public function issue(
+        Product $product,
+        int $quantity,
+        User $actor,
+        ?string $note = null
+    ): Inventory {
+        if ($quantity <= 0) {
+            throw ValidationException::withMessages([
+                'quantity' => 'تعداد کالای خروجی باید بیشتر از صفر باشد.',
+            ]);
+        }
+
+        return $this->move(
+            $product,
+            -$quantity,
+            $actor,
+            'adjustment',
+            $note
+        );
+    }
+
+    /**
+     * اجرای امن عملیات ورود یا خروج کالا
+     */
+    private function move(
+        Product $product,
+        int $delta,
+        User $actor,
+        string $type,
+        ?string $note
+    ): Inventory {
+        return DB::transaction(function () use (
+            $product,
+            $delta,
+            $actor,
+            $type,
+            $note
+        ) {
+            // قفل محصول برای جلوگیری از هم‌زمانی عملیات ایجاد موجودی
+            $lockedProduct = Product::query()
+                ->whereKey($product->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $lockedProduct->track_inventory) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'کنترل موجودی برای این محصول فعال نیست.',
+                ]);
+            }
+
+            $inventory = Inventory::query()
+                ->where('product_id', $lockedProduct->id)
+                ->lockForUpdate()
+                ->first();
+
+            // ایجاد رکورد موجودی در اولین ورود کالا
+            if (! $inventory) {
+                if ($delta < 0) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'برای این محصول موجودی ثبت‌شده‌ای وجود ندارد.',
+                    ]);
+                }
+
+                $inventory = Inventory::create([
+                    'product_id' => $lockedProduct->id,
+                    'quantity' => 0,
+                    'reserved_quantity' => 0,
+                    'low_stock_threshold' => 5,
+                    'allow_backorder' => false,
+                ]);
+            }
+
+            $oldQuantity = (int) $inventory->quantity;
+            $reserved = (int) $inventory->reserved_quantity;
+            $newQuantity = $oldQuantity + $delta;
+
+            if ($newQuantity < $reserved) {
+                throw ValidationException::withMessages([
+                    'quantity' =>
+                        'موجودی قابل خروج کافی نیست. تعداد رزروشده: '
+                        . $reserved
+                        . ' عدد.',
+                ]);
+            }
+
+            $inventory->quantity = $newQuantity;
+            $inventory->save();
+
+            $this->recordMovement(
+                $lockedProduct,
+                $actor,
+                $type,
+                $delta,
+                $newQuantity,
+                $type === 'receipt'
+                    ? 'admin-inventory-receipt'
+                    : 'admin-inventory-issue',
+                $note ?? (
+                    $type === 'receipt'
+                        ? 'ورود کالا به انبار'
+                        : 'خروج کالا از انبار'
+                )
+            );
 
             return $inventory;
         });
@@ -187,3 +319,4 @@ class InventoryService
         ]);
     }
 }
+
