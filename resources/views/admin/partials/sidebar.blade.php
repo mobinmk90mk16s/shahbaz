@@ -83,11 +83,23 @@
             </span>
         @endif
 
-        <span class="nav-link nav-link-disabled" aria-disabled="true">
-            <span>▤</span>
-            سفارش‌ها
-            <em>به‌زودی</em>
-        </span>
+     @if(
+    auth()->user()->isSuperAdmin()
+    || auth()->user()->hasPermission('orders.view')
+)
+    <a
+        href="{{ route('admin.orders.index') }}"
+        class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+        <span>▤</span>
+        سفارش‌ها
+    </a>
+@else
+    <span class="nav-link nav-link-disabled" aria-disabled="true">
+        <span>▤</span>
+        سفارش‌ها
+        <em>بدون دسترسی</em>
+    </span>
+@endif
 
         <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>↩</span>

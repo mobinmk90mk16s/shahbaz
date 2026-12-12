@@ -15,9 +15,8 @@ class AdminDashboardController extends Controller
     {
         $user = request()->user();
 
-        $isOrderStaffOnly = $user->hasRole('order_staff')
-            && ! $user->isSuperAdmin()
-            && ! $user->hasRole('store_manager');
+        // The current Admin model uses the sales_assistant role slug.
+        $isOrderStaffOnly = $user->isSalesAssistant();
 
         // آمار واقعی سفارش‌ها
         $metrics = [

@@ -6,1303 +6,1219 @@
 @section('page-type', 'account')
 
 @section('page-styles')
-<style>
-@layer pages {
-
-/* =========================================
-   SHAHBAZ ACCOUNT
-   Premium Account Dashboard
-========================================= */
-
-.account-page {
-    --account-olive: #354638;
-    --account-olive-dark: #29392D;
-    --account-olive-soft: #E9EEE7;
-    --account-cream: #F5F2E9;
-    --account-white: #FFFEFA;
-    --account-text: #292D25;
-    --account-muted: #777D72;
-    --account-line: #E8E6DD;
-    --account-gold: #B7A58A;
-
-    padding-top: 28px;
-    padding-bottom: 105px;
-    color: var(--account-text);
-}
-
-/* =========================================
-   PAGE HEADER
-========================================= */
-
-.account-page > .section-heading {
-    margin-bottom: 26px;
-    text-align: right;
-}
-
-.account-page > .section-heading .section-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-
-    margin-bottom: 9px;
-
-    color: var(--account-olive);
-    font-size: 11px;
-    font-weight: 750;
-}
-
-.account-page > .section-heading h1 {
-    margin: 0;
-
-    color: var(--account-text);
-    font-size: clamp(23px, 3vw, 30px);
-    font-weight: 850;
-    letter-spacing: -.6px;
-}
-
-.account-page > .section-heading p {
-    margin: 8px 0 0;
-
-    color: var(--account-muted);
-    font-size: 11px;
-    line-height: 2;
-}
-
-
-/* =========================================
-   MAIN LAYOUT
-========================================= */
-
-.account-layout {
-    display: grid;
-    grid-template-columns: 275px minmax(0, 1fr);
-    align-items: start;
-    gap: 22px;
-}
-
-.account-sidebar,
-.profile-form,
-.account-shortcuts a {
-    border: 1px solid var(--account-line);
-    border-radius: 18px;
-
-    background: var(--account-white);
-
-    box-shadow: 0 5px 22px rgb(41 45 37 / 3%);
-}
-
-.account-main {
-    min-width: 0;
-}
-
-
-/* =========================================
-   PROFILE SIDEBAR
-========================================= */
-
-.account-sidebar {
-    position: relative;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    overflow: hidden;
-
-    padding: 27px 20px 20px;
-
-    text-align: center;
-}
-
-.account-sidebar::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-
-    height: 4px;
-
-    background: var(--account-olive);
-
-    content: "";
-}
-
-.account-avatar {
-    display: grid;
-
-    width: 76px;
-    height: 76px;
-
-    margin-bottom: 13px;
-
-    place-items: center;
-
-    border: 5px solid #F4F5EF;
-    border-radius: 50%;
-
-    background: var(--account-olive-soft);
-    color: var(--account-olive);
-}
-
-.account-avatar .icon {
-    width: 32px;
-    height: 32px;
-
-    stroke-width: 1.7;
-}
-
-.account-sidebar > strong {
-    color: var(--account-text);
-
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.account-sidebar > span:not(.account-avatar) {
-    margin-top: 6px;
-
-    color: var(--account-muted);
-
-    font-size: 10px;
-    line-height: 1.9;
-
-    overflow-wrap: anywhere;
-}
-
-
-/* Sidebar Buttons */
-
-.account-sidebar > .button,
-.account-sidebar form .button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    min-height: 43px;
-
-    margin-top: 11px;
-    padding: 0 14px;
-
-    border-radius: 11px;
-
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 750;
-
-    text-decoration: none;
-    cursor: pointer;
-
-    transition:
-        background .2s ease,
-        color .2s ease,
-        transform .2s ease,
-        box-shadow .2s ease;
-}
-
-.account-sidebar .button-dark {
-    border: 1px solid var(--account-olive);
-
-    background: var(--account-olive);
-    color: #FFFFFF;
-}
-
-.account-sidebar .button-dark:hover {
-    background: var(--account-olive-dark);
-
-    box-shadow: 0 5px 13px rgb(53 70 56 / 15%);
-}
-
-.account-sidebar .button-light {
-    border: 1px solid var(--account-line);
-
-    background: #F8F7F2;
-    color: var(--account-text);
-}
-
-.account-sidebar .button-light:hover {
-    border-color: #C9D1C3;
-
-    background: var(--account-olive-soft);
-}
-
-.account-sidebar .button:active {
-    transform: scale(.98);
-}
-
-.account-sidebar form {
-    width: 100%;
-    margin: 0;
-}
-
-
-/* =========================================
-   ACCOUNT NOTICE
-========================================= */
-
-.account-notice {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    margin-bottom: 17px;
-    padding: 15px 17px;
-
-    border: 1px solid #DDE4D8;
-    border-right: 4px solid var(--account-olive);
-    border-radius: 14px;
-
-    background: #F1F4EE;
-}
-
-.account-notice > span {
-    display: grid;
-
-    width: 39px;
-    height: 39px;
-
-    flex: 0 0 auto;
-
-    place-items: center;
-
-    border-radius: 12px;
-
-    background: #E1E9DE;
-    color: var(--account-olive);
-}
-
-.account-notice > span .icon {
-    width: 19px;
-    height: 19px;
-}
-
-.account-notice strong {
-    display: block;
-
-    color: var(--account-olive-dark);
-
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.account-notice p {
-    margin: 4px 0 0;
-
-    color: #687265;
-
-    font-size: 9px;
-    line-height: 1.9;
-}
-
-
-/* =========================================
-   PROFILE FORM
-========================================= */
-
-.profile-form {
-    margin-top: 0;
-    padding: 25px;
-}
-
-.form-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-
-    margin-bottom: 24px;
-    padding-bottom: 18px;
-
-    border-bottom: 1px solid var(--account-line);
-}
-
-.form-heading h2 {
-    margin: 0;
-
-    color: var(--account-text);
-
-    font-size: 16px;
-    font-weight: 850;
-}
-
-.form-heading p {
-    margin: 6px 0 0;
-
-    color: var(--account-muted);
-
-    font-size: 10px;
-    line-height: 1.9;
-}
-
-.form-heading > span {
-    display: grid;
-
-    width: 43px;
-    height: 43px;
-
-    flex: 0 0 auto;
-
-    place-items: center;
-
-    border: 1px solid #E2E8DE;
-    border-radius: 13px;
-
-    background: var(--account-olive-soft);
-    color: var(--account-olive);
-}
-
-.form-heading > span .icon {
-    width: 20px;
-    height: 20px;
-}
-
-
-/* Form Grid */
-
-.form-grid {
-    display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px;
-}
-
-.form-grid label {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    color: #555D52;
-
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.form-grid input {
-    width: 100%;
-    height: 46px;
-    min-width: 0;
-
-    padding: 0 13px;
-
-    border: 1px solid #E4E5DD;
-    border-radius: 11px;
-
-    outline: none;
-
-    background: #FAF9F5;
-    color: var(--account-text);
-
-    font-family: inherit;
-    font-size: 11px;
-
-    transition:
-        border-color .2s ease,
-        background .2s ease,
-        box-shadow .2s ease;
-}
-
-.form-grid input:hover {
-    border-color: #CDD5C9;
-}
-
-.form-grid input:focus {
-    border-color: var(--account-olive);
-
-    background: #FFFFFF;
-
-    box-shadow: 0 0 0 3px rgb(53 70 56 / 9%);
-}
-
-.form-grid input::placeholder {
-    color: #A1A49B;
-}
-
-.form-grid input[readonly] {
-    background: #F0F0EA;
-    color: #777D72;
-
-    cursor: not-allowed;
-}
-
-.form-grid label small {
-    color: var(--account-muted);
-
-    font-size: 9px;
-    line-height: 1.8;
-}
-
-.full-field {
-    grid-column: 1 / -1;
-}
-
-
-/* =========================================
-   FORM ACTIONS
-========================================= */
-
-.form-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    margin-top: 24px;
-}
-
-.form-actions .button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 155px;
-    min-height: 44px;
-
-    padding: 0 23px;
-
-    border: 1px solid var(--account-olive);
-    border-radius: 11px;
-
-    background: var(--account-olive);
-    color: #FFFFFF;
-
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 800;
-
-    cursor: pointer;
-
-    transition:
-        background .2s ease,
-        box-shadow .2s ease,
-        transform .2s ease;
-}
-
-.form-actions .button:hover {
-    background: var(--account-olive-dark);
-
-    box-shadow: 0 5px 15px rgb(53 70 56 / 15%);
-}
-
-.form-actions .button:active {
-    transform: scale(.98);
-}
-
-
-/* =========================================
-   SHORTCUT CARDS
-========================================= */
-
-.account-shortcuts {
-    display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px;
-
-    margin-top: 16px;
-}
-
-.account-shortcuts a {
-    display: flex;
-
-    min-width: 0;
-    min-height: 82px;
-
-    align-items: center;
-    gap: 12px;
-
-    padding: 14px;
-
-    color: var(--account-text);
-    text-decoration: none;
-
-    transition:
-        border-color .2s ease,
-        background .2s ease,
-        transform .2s ease,
-        box-shadow .2s ease;
-}
-
-.account-shortcuts a:hover {
-    border-color: #C9D5C5;
-
-    background: #FCFCF8;
-
-    box-shadow: 0 7px 20px rgb(41 45 37 / 6%);
-
-    transform: translateY(-2px);
-}
-
-.account-shortcuts .shortcut-icon {
-    display: grid;
-
-    width: 43px;
-    height: 43px;
-
-    flex: 0 0 auto;
-
-    place-items: center;
-
-    border-radius: 13px;
-
-    background: var(--account-olive-soft);
-    color: var(--account-olive);
-}
-
-.account-shortcuts .shortcut-icon .icon {
-    width: 21px;
-    height: 21px;
-}
-
-.account-shortcuts .shortcut-copy {
-    display: flex;
-
-    min-width: 0;
-    flex: 1;
-
-    flex-direction: column;
-    gap: 5px;
-}
-
-.account-shortcuts .shortcut-copy strong {
-    color: var(--account-text);
-
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.account-shortcuts .shortcut-copy small {
-    color: var(--account-muted);
-
-    font-size: 9px;
-    line-height: 1.7;
-}
-
-.account-shortcuts a > .icon {
-    width: 17px;
-    height: 17px;
-
-    flex: 0 0 auto;
-
-    color: var(--account-olive);
-}
-
-
-/* =========================================
-   AUTH COMPONENTS
-========================================= */
-
-.auth-page {
-    display: flex;
-    justify-content: center;
-
-    padding: 15px 0 50px;
-}
-
-.auth-card {
-    width: min(100%, 570px);
-
-    padding: clamp(22px, 5vw, 42px);
-
-    border: 1px solid #E8E6DD;
-    border-radius: 22px;
-
-    background: #FFFEFA;
-
-    box-shadow: 0 10px 35px rgb(41 45 37 / 5%);
-}
-
-.auth-card h1 {
-    margin: 8px 0;
-
-    color: #292D25;
-
-    font-size: 25px;
-    font-weight: 850;
-}
-
-.auth-card > p {
-    color: #777D72;
-
-    font-size: 11px;
-    line-height: 2;
-}
-
-.auth-card .profile-form {
-    padding: 0;
-
-    border: 0;
-    border-radius: 0;
-
-    background: transparent;
-    box-shadow: none;
-}
-
-.auth-card .form-grid {
-    grid-template-columns: 1fr;
-}
-
-.auth-card .button-full {
-    width: 100%;
-    margin-top: 16px;
-}
-
-.auth-separator {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    margin: 22px 0;
-
-    color: #777D72;
-    font-size: 10px;
-}
-
-.auth-separator::before,
-.auth-separator::after {
-    content: "";
-
-    height: 1px;
-    flex: 1;
-
-    background: #E8E6DD;
-}
-
-.auth-switch {
-    margin-top: 22px;
-
-    text-align: center;
-    font-size: 11px;
-}
-
-.auth-switch a {
-    color: #354638;
-
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.remember-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    margin-top: 12px;
-
-    color: #777D72;
-    font-size: 11px;
-}
-
-
-/* =========================================
-   ACCESSIBILITY
-========================================= */
-
-.account-page a:focus-visible,
-.account-page button:focus-visible,
-.account-page input:focus-visible {
-    outline: 2px solid var(--account-olive);
-    outline-offset: 3px;
-}
-
-
-/* =========================================
-   RESPONSIVE - TABLET
-========================================= */
-
-@media (max-width: 900px) {
-
-    .account-layout {
-        grid-template-columns: 235px minmax(0, 1fr);
-        gap: 15px;
-    }
-
-    .profile-form {
-        padding: 20px;
-    }
-}
-
-
-/* =========================================
-   RESPONSIVE - MOBILE
-========================================= */
-
-@media (max-width: 680px) {
-
-    .account-page {
-        padding-top: 17px;
-        padding-bottom: 100px;
-    }
-
-    .account-page > .section-heading {
-        margin-bottom: 17px;
-    }
-
-    .account-page > .section-heading h1 {
-        font-size: 22px;
-    }
-
-    .account-page > .section-heading p {
-        font-size: 10px;
-    }
-
-    .account-layout {
-        grid-template-columns: 1fr;
-        gap: 13px;
-    }
-
-
-    /* Mobile Profile */
-
-    .account-sidebar {
-        display: grid;
-
-        grid-template-columns: 55px minmax(0, 1fr);
-        grid-template-rows: auto auto;
-
-        align-items: center;
-        justify-items: start;
-
-        padding: 14px;
-
-        border-radius: 16px;
-
-        text-align: right;
-    }
-
-    .account-sidebar::before {
-        height: 3px;
-    }
-
-    .account-avatar {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-
-        width: 49px;
-        height: 49px;
-
-        margin: 0;
-
-        border-width: 3px;
-    }
-
-    .account-avatar .icon {
-        width: 23px;
-        height: 23px;
-    }
-
-    .account-sidebar > strong {
-        grid-column: 2;
-        grid-row: 1;
-
-        align-self: end;
-
-        font-size: 12px;
-    }
-
-    .account-sidebar > span:not(.account-avatar) {
-        grid-column: 2;
-        grid-row: 2;
-
-        align-self: start;
-
-        margin-top: 3px;
-
-        font-size: 9px;
-    }
-
-    .account-sidebar > a.button {
-        grid-column: 1 / -1;
-
-        margin-top: 13px;
-
-        font-size: 9px;
-    }
-
-    .account-sidebar form {
-        grid-column: 1 / -1;
-
-        margin-top: 12px;
-    }
-
-    .account-sidebar form .button {
-        margin-top: 0;
-    }
-
-
-    /* Mobile Notice */
-
-    .account-notice {
-        gap: 10px;
-
-        padding: 12px;
-
-        border-radius: 12px;
-    }
-
-    .account-notice > span {
-        width: 34px;
-        height: 34px;
-
-        border-radius: 10px;
-    }
-
-    .account-notice strong {
-        font-size: 10px;
-    }
-
-    .account-notice p {
-        font-size: 9px;
-    }
-
-
-    /* Mobile Form */
-
-    .profile-form {
-        padding: 18px 14px;
-
-        border-radius: 16px;
-    }
-
-    .form-heading {
-        margin-bottom: 18px;
-        padding-bottom: 14px;
-    }
-
-    .form-heading h2 {
-        font-size: 14px;
-    }
-
-    .form-heading p {
-        font-size: 9px;
-    }
-
-    .form-heading > span {
-        width: 37px;
-        height: 37px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .full-field {
-        grid-column: auto;
-    }
-
-    .form-grid label {
-        font-size: 10px;
-    }
-
-    .form-grid input {
-        height: 44px;
-        font-size: 11px;
-    }
-
-    .form-actions {
-        margin-top: 19px;
-    }
-
-    .form-actions .button {
-        width: 100%;
-    }
-
-
-    /* Mobile Shortcuts */
-
-    .account-shortcuts {
-        grid-template-columns: 1fr;
-        gap: 10px;
-
-        margin-top: 12px;
-    }
-
-    .account-shortcuts a {
-        min-height: 71px;
-
-        padding: 12px;
-
-        border-radius: 14px;
-    }
-
-    .account-shortcuts .shortcut-icon {
-        width: 39px;
-        height: 39px;
-    }
-
-
-    /* Mobile Auth */
-
-    .auth-page {
-        padding-top: 10px;
-    }
-
-    .auth-card {
-        padding: 21px 16px;
-
-        border-radius: 17px;
-    }
-}
-
-
-/* =========================================
-   REDUCED MOTION
-========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .account-page *,
-    .account-page *::before,
-    .account-page *::after {
-        transition: none !important;
-        animation: none !important;
-    }
-}
-
-}
-</style>
+<link rel="stylesheet" href="{{ asset('css/account-dashboard.css') }}">
 @endsection
-
 
 @section('content')
 
-<section class="account-page container section-space">
+@php
+    $tabs = [
+        'overview' => [
+            'label' => 'نمای کلی',
+            'icon' => '⌂',
+        ],
+        'orders' => [
+            'label' => 'سفارش‌های من',
+            'icon' => '▤',
+        ],
+        'addresses' => [
+            'label' => 'آدرس‌های من',
+            'icon' => '⌖',
+        ],
+        'wishlist' => [
+            'label' => 'علاقه‌مندی‌ها',
+            'icon' => '♡',
+        ],
+        'profile' => [
+            'label' => 'اطلاعات شخصی',
+            'icon' => '♙',
+        ],
+        'security' => [
+            'label' => 'امنیت حساب',
+            'icon' => '◇',
+        ],
+    ];
 
-    {{-- Page Heading --}}
-    <div class="section-heading">
-        <span class="section-kicker">فضای شخصی</span>
+    $tabTitles = [
+        'overview' => 'داشبورد من',
+        'orders' => 'سفارش‌های من',
+        'addresses' => 'مدیریت آدرس‌ها',
+        'wishlist' => 'علاقه‌مندی‌های من',
+        'profile' => 'اطلاعات شخصی',
+        'security' => 'امنیت حساب کاربری',
+    ];
 
-        <h3>حساب کاربری</h3>
+    $money = fn ($amount) => number_format((int) $amount);
+@endphp
 
-      
-    </div>
+<section class="account-page container">
+
+    {{-- PAGE HEADER --}}
+
+    <header class="account-heading">
+
+        <div>
+            <span class="account-kicker">
+                SHAHBAZ / MY ACCOUNT
+            </span>
+
+            <h1>
+                @if($customer)
+                    سلام {{ $customer->name }} عزیز
+                @else
+                    حساب کاربری من
+                @endif
+            </h1>
+
+            <p>
+                مدیریت سفارش‌ها، اطلاعات شخصی و خریدهای شما در شهباز
+            </p>
+        </div>
+
+        @if($customer)
+            <div class="account-member-badge">
+                <span>✓</span>
+                حساب مشتری
+            </div>
+        @endif
+
+    </header>
 
 
-    {{-- =====================================
-         AUTHENTICATED USER
-    ====================================== --}}
+    {{-- GUEST ACCOUNT --}}
 
-    @if(auth()->check())
+    @if(! $customer)
+
+        <div class="guest-dashboard">
+
+            <div class="guest-welcome">
+
+                <div class="guest-icon">♙</div>
+
+                <div>
+                    <h2>به حساب کاربری شهباز خوش آمدی</h2>
+
+                    <p>
+                        برای مشاهده سفارش‌ها، پیگیری مرسوله‌ها
+                        و مدیریت خریدهایت وارد حساب کاربری شو.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="guest-actions">
+
+                <a href="{{ route('login') }}" class="account-primary-button">
+                    ورود به حساب کاربری
+                </a>
+
+                <a href="{{ route('register') }}" class="account-secondary-button">
+                    ساخت حساب جدید
+                </a>
+
+            </div>
+
+            <div class="guest-profile-box">
+
+                <h3>ذخیره اطلاعات خرید مهمان</h3>
+
+                <p>
+                    می‌توانی اطلاعات تماس خود را برای خریدهای مهمان ذخیره کنی.
+                </p>
+
+                @if($guestProfile)
+                    <div class="guest-saved-info">
+                        اطلاعات مهمان قبلی شما پیدا شد.
+                    </div>
+                @endif
+
+                <form
+                    action="{{ route('account.guest-profile') }}"
+                    method="POST"
+                    class="account-form"
+                >
+                    @csrf
+
+                    <div class="account-form-grid">
+
+                        <label>
+                            نام و نام خانوادگی
+
+                            <input
+                                type="text"
+                                name="name"
+                                required
+                                value="{{ old('name', $guestProfile?->name) }}"
+                            >
+                        </label>
+
+                        <label>
+                            شماره موبایل
+
+                            <input
+                                type="tel"
+                                name="mobile"
+                                value="{{ old('mobile', $guestProfile?->mobile) }}"
+                            >
+                        </label>
+
+                        <label class="field-full">
+                            ایمیل
+
+                            <input
+                                type="email"
+                                name="email"
+                                value="{{ old('email', $guestProfile?->email) }}"
+                            >
+                        </label>
+
+                    </div>
+
+                    <button class="account-primary-button" type="submit">
+                        ذخیره اطلاعات
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    @else
+
+        {{-- CUSTOMER DASHBOARD --}}
 
         <div class="account-layout">
 
-            {{-- Profile Sidebar --}}
+            {{-- SIDEBAR --}}
+
             <aside class="account-sidebar">
 
-                <div class="account-avatar">
-                    <x-icon name="user" />
+                <div class="account-user">
+
+                    <div class="account-avatar">
+                        {{ mb_substr($customer->name, 0, 1) }}
+                    </div>
+
+                    <strong>{{ $customer->name }}</strong>
+
+                    <span>{{ $customer->mobile }}</span>
+
+                    @if($customer->email)
+                        <small>{{ $customer->email }}</small>
+                    @endif
+
                 </div>
 
-                <strong>
-                    {{ auth()->user()->name }}
-                </strong>
 
-                <span dir="ltr">
-                    {{ auth()->user()->mobile }}
-                </span>
+                <nav class="account-nav" aria-label="منوی حساب کاربری">
+
+                    @foreach($tabs as $key => $tab)
+
+                        <a
+                            href="{{ route('account.index', ['tab' => $key]) }}"
+                            class="{{ $activeTab === $key ? 'active' : '' }}"
+                            @if($activeTab === $key)
+                                aria-current="page"
+                            @endif
+                        >
+
+                            <span class="nav-icon">
+                                {{ $tab['icon'] }}
+                            </span>
+
+                            <span>{{ $tab['label'] }}</span>
+
+                            @if($key === 'orders' && ($orderStats['open'] ?? 0) > 0)
+                                <span class="nav-count">
+                                    {{ $orderStats['open'] }}
+                                </span>
+                            @endif
+
+                        </a>
+
+                    @endforeach
+
+                </nav>
+
+
+                <div class="sidebar-summary">
+
+                    <div>
+                        <span>کل سفارش‌ها</span>
+                        <strong>{{ $orderStats['total'] }}</strong>
+                    </div>
+
+                    <div>
+                        <span>آدرس‌ها</span>
+                        <strong>{{ $addressCount }}</strong>
+                    </div>
+
+                    <div>
+                        <span>علاقه‌مندی‌ها</span>
+                        <strong>{{ $wishlistCount }}</strong>
+                    </div>
+
+                </div>
+
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
 
-                    <button
-                        class="button button-light button-full"
-                        type="submit"
-                    >
-                        خروج از حساب
+                    <button type="submit" class="account-logout">
+                        <span>↪</span>
+                        خروج از حساب کاربری
                     </button>
                 </form>
 
             </aside>
 
 
-            {{-- Main Content --}}
-            <div class="account-main">
+            {{-- MAIN CONTENT --}}
 
-                {{-- Account Notice --}}
-                <div class="account-notice">
+            <main class="account-main">
 
-                    <span>
-                        <x-icon name="shield" />
-                    </span>
+                <div class="account-content-heading">
 
                     <div>
-                        <strong>حساب تأییدشده</strong>
+                        <span>پنل اختصاصی مشتری</span>
 
-                        <p>
-                            شماره موبایل شناسه اصلی حساب کاربری توست.
-                        </p>
+                        <h2>
+                            {{ $tabTitles[$activeTab] }}
+                        </h2>
                     </div>
+
+                    <span class="account-date">
+                        {{ now()->format('Y/m/d') }}
+                    </span>
 
                 </div>
 
 
-                {{-- Profile Form --}}
-                <form
-                    class="profile-form"
-                    action="{{ route('account.profile.update') }}"
-                    method="POST"
-                >
+                {{-- TAB 1: OVERVIEW --}}
 
-                    @csrf
-                    @method('PUT')
+                @if($activeTab === 'overview')
 
-                    <div class="form-heading">
+                    <div class="account-stat-grid">
 
-                        <div>
-                            <h2>اطلاعات شخصی</h2>
+                        <article class="account-stat-card">
+                            <span class="stat-icon">▤</span>
 
-                            <p>
-                                اطلاعات تماس خود را به‌روز نگه دار.
-                            </p>
+                            <div>
+                                <small>تمام سفارش‌ها</small>
+                                <strong>{{ $orderStats['total'] }}</strong>
+                            </div>
+                        </article>
+
+                        <article class="account-stat-card">
+                            <span class="stat-icon">◷</span>
+
+                            <div>
+                                <small>در جریان</small>
+                                <strong>{{ $orderStats['open'] }}</strong>
+                            </div>
+                        </article>
+
+                        <article class="account-stat-card">
+                            <span class="stat-icon">✓</span>
+
+                            <div>
+                                <small>تکمیل‌شده</small>
+                                <strong>{{ $orderStats['completed'] }}</strong>
+                            </div>
+                        </article>
+
+                        <article class="account-stat-card">
+                            <span class="stat-icon">♡</span>
+
+                            <div>
+                                <small>علاقه‌مندی‌ها</small>
+                                <strong>{{ $wishlistCount }}</strong>
+                            </div>
+                        </article>
+
+                    </div>
+
+
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+
+                            <div>
+                                <h3>آخرین سفارش‌های من</h3>
+                                <p>آخرین خریدهای ثبت‌شده شما</p>
+                            </div>
+
+                            <a href="{{ route('account.index', ['tab' => 'orders']) }}">
+                                مشاهده همه
+                                ←
+                            </a>
+
                         </div>
 
-                        <span>
-                            <x-icon name="user" />
-                        </span>
 
-                    </div>
+                        @forelse($recentOrders as $order)
 
+                            @include(
+                                'account.partials.order-card',
+                                ['order' => $order]
+                            )
 
-                    <div class="form-grid">
+                        @empty
 
-                        {{-- Full Name --}}
-                        <label>
-                            نام و نام خانوادگی
+                            <div class="account-empty">
 
-                            <input
-                                type="text"
-                                name="name"
-                                value="{{ old('name', auth()->user()->name) }}"
-                                autocomplete="name"
-                                required
-                                maxlength="120"
-                            >
-                        </label>
+                                <span>▤</span>
 
+                                <h3>هنوز سفارشی ثبت نکرده‌ای</h3>
 
-                        {{-- Mobile --}}
-                        <label>
-                            شماره موبایل
+                                <p>
+                                    پس از ثبت اولین خرید، اطلاعات سفارش
+                                    و وضعیت آن در این قسمت نمایش داده می‌شود.
+                                </p>
 
-                            <input
-                                type="tel"
-                                value="{{ auth()->user()->mobile }}"
-                                readonly
-                                dir="ltr"
-                                autocomplete="tel"
-                            >
+                                <a href="{{ route('storefront.home') }}">
+                                    مشاهده محصولات
+                                </a>
 
-                            <small>
-                                شماره اصلی حساب در این بخش قابل تغییر نیست.
-                            </small>
-                        </label>
+                            </div>
+
+                        @endforelse
+
+                    </section>
 
 
-                        {{-- Email --}}
-                        <label>
-                            ایمیل (اختیاری)
+                    <section class="account-section">
 
-                            <input
-                                type="email"
-                                name="email"
-                                value="{{ old('email', auth()->user()->email) }}"
-                                autocomplete="email"
-                                maxlength="254"
-                            >
-                        </label>
-
-                    </div>
-
-
-                    <div class="form-actions">
-
-                        <button
-                            class="button button-dark"
-                            type="submit"
-                        >
-                            ذخیره تغییرات
-                        </button>
-
-                    </div>
-
-                </form>
-
-
-                {{-- Account Shortcuts --}}
-                <div class="account-shortcuts">
-
-                    <a href="{{ route('cart.index') }}">
-
-                        <span class="shortcut-icon">
-                            <x-icon name="shopping-bag" />
-                        </span>
-
-                        <span class="shortcut-copy">
-                            <strong>سبد خرید من</strong>
-
-                            <small>
-                                مشاهده محصولات انتخاب‌شده
-                            </small>
-                        </span>
-
-                        <x-icon name="arrow" />
-
-                    </a>
-
-
-                    <a href="{{ route('wishlist.index') }}">
-
-                        <span class="shortcut-icon">
-                            <x-icon name="heart" />
-                        </span>
-
-                        <span class="shortcut-copy">
-                            <strong>علاقه‌مندی‌های من</strong>
-
-                            <small>
-                                محصولات مورد علاقه شما
-                            </small>
-                        </span>
-
-                        <x-icon name="arrow" />
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-    {{-- =====================================
-         GUEST USER
-    ====================================== --}}
-
-    @else
-
-        <div class="account-layout">
-
-            {{-- Guest Sidebar --}}
-            <aside class="account-sidebar">
-
-                <div class="account-avatar">
-                    <x-icon name="user" />
-                </div>
-
-                <strong>مهمان شهباز</strong>
-
-                <span>
-                    برای دسترسی به امکانات حساب وارد شو.
-                </span>
-
-                <a
-                    class="button button-dark button-full"
-                    href="{{ route('login') }}"
-                >
-                    ورود به حساب
-                </a>
-
-                <a
-                    class="button button-light button-full"
-                    href="{{ route('register') }}"
-                >
-                    ساخت حساب جدید
-                </a>
-
-            </aside>
-
-
-            {{-- Guest Main Content --}}
-            <div class="account-main">
-
-                <form
-                    class="profile-form"
-                    action="{{ route('account.guest-profile') }}"
-                    method="POST"
-                >
-
-                    @csrf
-
-                    <div class="form-heading">
-
-                        <div>
-                            <h2>ذخیره اطلاعات مهمان</h2>
-
-                            <p>
-                                می‌توانی اطلاعات تماس خود را روی این مرورگر نگه داری؛
-                                سپس برای ساخت حساب اقدام کنی.
-                            </p>
+                        <div class="section-title-row">
+                            <div>
+                                <h3>دسترسی سریع</h3>
+                                <p>بخش‌های پرکاربرد حساب کاربری</p>
+                            </div>
                         </div>
 
-                        <span>
-                            <x-icon name="user" />
-                        </span>
+                        <div class="quick-links">
 
-                    </div>
+                            <a href="{{ route('account.index', ['tab' => 'addresses']) }}">
+                                <span>⌖</span>
+                                <div>
+                                    <strong>آدرس‌های من</strong>
+                                    <small>مدیریت محل تحویل سفارش</small>
+                                </div>
+                                ←
+                            </a>
 
+                            <a href="{{ route('account.index', ['tab' => 'wishlist']) }}">
+                                <span>♡</span>
+                                <div>
+                                    <strong>علاقه‌مندی‌ها</strong>
+                                    <small>محصولات ذخیره‌شده</small>
+                                </div>
+                                ←
+                            </a>
 
-                    <div class="form-grid">
+                            <a href="{{ route('account.index', ['tab' => 'profile']) }}">
+                                <span>♙</span>
+                                <div>
+                                    <strong>اطلاعات شخصی</strong>
+                                    <small>ویرایش مشخصات حساب</small>
+                                </div>
+                                ←
+                            </a>
 
-                        {{-- Full Name --}}
-                        <label>
-                            نام و نام خانوادگی
+                        </div>
 
-                            <input
-                                type="text"
-                                name="name"
-                                value="{{ old('name', $guestProfile?->name) }}"
-                                autocomplete="name"
-                                required
-                                maxlength="120"
-                            >
-                        </label>
-
-
-                        {{-- Mobile --}}
-                        <label>
-                            شماره موبایل (اختیاری)
-
-                            <input
-                                type="tel"
-                                name="mobile"
-                                value="{{ old('mobile', $guestProfile?->mobile) }}"
-                                dir="ltr"
-                                autocomplete="tel"
-                                maxlength="32"
-                            >
-                        </label>
+                    </section>
 
 
-                        {{-- Email --}}
-                        <label>
-                            ایمیل (اختیاری)
+                {{-- TAB 2: ORDERS --}}
 
-                            <input
-                                type="email"
-                                name="email"
-                                value="{{ old('email', $guestProfile?->email) }}"
-                                autocomplete="email"
-                                maxlength="254"
-                            >
-                        </label>
+                @elseif($activeTab === 'orders')
 
-                    </div>
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+
+                            <div>
+                                <h3>تاریخچه سفارش‌ها</h3>
+                                <p>
+                                    سفارش‌ها و آخرین وضعیت پردازش آن‌ها
+                                </p>
+                            </div>
+
+                        </div>
 
 
-                    <div class="form-actions">
-
-                        <button
-                            class="button button-dark"
-                            type="submit"
+                        <form
+                            action="{{ route('account.index') }}"
+                            method="GET"
+                            class="order-search"
                         >
-                            ذخیره اطلاعات
-                        </button>
 
-                    </div>
+                            <input
+                                type="hidden"
+                                name="tab"
+                                value="orders"
+                            >
 
-                </form>
+                            <input
+                                type="search"
+                                name="q"
+                                value="{{ request('q') }}"
+                                placeholder="جستجو با شماره سفارش..."
+                            >
 
-            </div>
+                            <button type="submit">
+                                جستجو
+                            </button>
+
+                        </form>
+
+
+                        @forelse($orders as $order)
+
+                            @include(
+                                'account.partials.order-card',
+                                ['order' => $order]
+                            )
+
+                        @empty
+
+                            <div class="account-empty">
+
+                                <span>⌕</span>
+
+                                <h3>سفارشی پیدا نشد</h3>
+
+                                <p>
+                                    هنوز سفارشی با این مشخصات ثبت نشده است.
+                                </p>
+
+                            </div>
+
+                        @endforelse
+
+
+                        @if($orders && $orders->hasPages())
+                            <div class="account-pagination">
+                                {{ $orders->links() }}
+                            </div>
+                        @endif
+
+                    </section>
+
+
+                {{-- TAB 3: ADDRESSES --}}
+
+                @elseif($activeTab === 'addresses')
+
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+
+                            <div>
+                                <h3>آدرس‌های ذخیره‌شده</h3>
+                                <p>
+                                    آدرس‌های مورد استفاده برای ارسال سفارش‌ها
+                                </p>
+                            </div>
+
+                            <span class="section-count">
+                                {{ $addresses->count() }} آدرس
+                            </span>
+
+                        </div>
+
+
+                        <div class="address-list">
+
+                            @forelse($addresses as $address)
+
+                                <article class="address-card">
+
+                                    <div class="address-card-header">
+
+                                        <div>
+                                            <strong>
+                                                {{ $address->label ?: 'آدرس من' }}
+                                            </strong>
+
+                                            @if($address->is_default)
+                                                <span class="default-address-badge">
+                                                    پیش‌فرض
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <span>⌖</span>
+
+                                    </div>
+
+
+                                    <div class="address-details">
+
+                                        <p>
+                                            <strong>گیرنده:</strong>
+                                            {{ $address->recipient_name }}
+                                        </p>
+
+                                        <p>
+                                            <strong>موبایل:</strong>
+                                            {{ $address->mobile }}
+                                        </p>
+
+                                        <p>
+                                            <strong>استان و شهر:</strong>
+                                            {{ $address->province }}
+                                            -
+                                            {{ $address->city }}
+                                        </p>
+
+                                        <p>
+                                            <strong>نشانی:</strong>
+                                            {{ $address->address_line }}
+                                        </p>
+
+                                        @if($address->plaque)
+                                            <p>
+                                                <strong>پلاک:</strong>
+                                                {{ $address->plaque }}
+                                            </p>
+                                        @endif
+
+                                        @if($address->unit)
+                                            <p>
+                                                <strong>واحد:</strong>
+                                                {{ $address->unit }}
+                                            </p>
+                                        @endif
+
+                                        @if($address->postal_code)
+                                            <p>
+                                                <strong>کد پستی:</strong>
+                                                {{ $address->postal_code }}
+                                            </p>
+                                        @endif
+
+                                    </div>
+
+
+                                    <div class="address-actions">
+
+                                        @unless($address->is_default)
+
+                                            <form
+                                                action="{{ route('account.addresses.default', $address) }}"
+                                                method="POST"
+                                            >
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit">
+                                                    انتخاب به‌عنوان پیش‌فرض
+                                                </button>
+
+                                            </form>
+
+                                        @endunless
+
+
+                                        <details class="address-edit">
+
+                                            <summary>ویرایش آدرس</summary>
+
+                                            <form
+                                                action="{{ route('account.addresses.update', $address) }}"
+                                                method="POST"
+                                                class="account-form"
+                                            >
+                                                @csrf
+                                                @method('PUT')
+
+                                                <div class="account-form-grid">
+
+                                                    <label>
+                                                        عنوان آدرس
+
+                                                        <input
+                                                            name="label"
+                                                            value="{{ $address->label }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        نام گیرنده
+
+                                                        <input
+                                                            name="recipient_name"
+                                                            required
+                                                            value="{{ $address->recipient_name }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        موبایل
+
+                                                        <input
+                                                            name="mobile"
+                                                            required
+                                                            value="{{ $address->mobile }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        استان
+
+                                                        <input
+                                                            name="province"
+                                                            required
+                                                            value="{{ $address->province }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        شهر
+
+                                                        <input
+                                                            name="city"
+                                                            required
+                                                            value="{{ $address->city }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        منطقه
+
+                                                        <input
+                                                            name="district"
+                                                            value="{{ $address->district }}"
+                                                        >
+                                                    </label>
+
+                                                    <label class="field-full">
+                                                        نشانی کامل
+
+                                                        <textarea
+                                                            name="address_line"
+                                                            required
+                                                        >{{ $address->address_line }}</textarea>
+                                                    </label>
+
+                                                    <label>
+                                                        پلاک
+
+                                                        <input
+                                                            name="plaque"
+                                                            value="{{ $address->plaque }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        واحد
+
+                                                        <input
+                                                            name="unit"
+                                                            value="{{ $address->unit }}"
+                                                        >
+                                                    </label>
+
+                                                    <label>
+                                                        کد پستی
+
+                                                        <input
+                                                            name="postal_code"
+                                                            value="{{ $address->postal_code }}"
+                                                        >
+                                                    </label>
+
+                                                    <label class="field-full">
+                                                        توضیحات تحویل
+
+                                                        <textarea
+                                                            name="delivery_note"
+                                                        >{{ $address->delivery_note }}</textarea>
+                                                    </label>
+
+                                                </div>
+
+                                                <label class="account-checkbox">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="is_default"
+                                                        value="1"
+                                                        @checked($address->is_default)
+                                                    >
+                                                    آدرس پیش‌فرض من باشد
+                                                </label>
+
+                                                <button
+                                                    type="submit"
+                                                    class="account-primary-button"
+                                                >
+                                                    ذخیره تغییرات
+                                                </button>
+
+                                            </form>
+
+                                        </details>
+
+
+                                        <form
+                                            action="{{ route('account.addresses.destroy', $address) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('از حذف این آدرس مطمئنی؟')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button
+                                                type="submit"
+                                                class="delete-address"
+                                            >
+                                                حذف آدرس
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </article>
+
+                            @empty
+
+                                <div class="account-empty">
+                                    <span>⌖</span>
+                                    <h3>هنوز آدرسی ثبت نکرده‌ای</h3>
+                                    <p>
+                                        برای خرید سریع‌تر، آدرس خود را ذخیره کن.
+                                    </p>
+                                </div>
+
+                            @endforelse
+
+                        </div>
+
+
+                        {{-- NEW ADDRESS FORM --}}
+
+                        <div class="account-section address-create">
+
+                            <div class="section-title-row">
+                                <div>
+                                    <h3>ثبت آدرس جدید</h3>
+                                    <p>اطلاعات محل تحویل سفارش را وارد کن.</p>
+                                </div>
+                            </div>
+
+                            <form
+                                action="{{ route('account.addresses.store') }}"
+                                method="POST"
+                                class="account-form"
+                            >
+                                @csrf
+
+                                <div class="account-form-grid">
+
+                                    <label>
+                                        عنوان آدرس
+
+                                        <input
+                                            name="label"
+                                            placeholder="مثلاً خانه یا محل کار"
+                                            value="{{ old('label') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        نام گیرنده
+
+                                        <input
+                                            name="recipient_name"
+                                            required
+                                            value="{{ old('recipient_name') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        شماره موبایل
+
+                                        <input
+                                            name="mobile"
+                                            required
+                                            value="{{ old('mobile') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        استان
+
+                                        <input
+                                            name="province"
+                                            required
+                                            value="{{ old('province') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        شهر
+
+                                        <input
+                                            name="city"
+                                            required
+                                            value="{{ old('city') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        منطقه
+
+                                        <input
+                                            name="district"
+                                            value="{{ old('district') }}"
+                                        >
+                                    </label>
+
+                                    <label class="field-full">
+                                        نشانی کامل
+
+                                        <textarea
+                                            name="address_line"
+                                            required
+                                            placeholder="خیابان، کوچه، پلاک و..."
+                                        >{{ old('address_line') }}</textarea>
+                                    </label>
+
+                                    <label>
+                                        پلاک
+
+                                        <input
+                                            name="plaque"
+                                            value="{{ old('plaque') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        واحد
+
+                                        <input
+                                            name="unit"
+                                            value="{{ old('unit') }}"
+                                        >
+                                    </label>
+
+                                    <label>
+                                        کد پستی
+
+                                        <input
+                                            name="postal_code"
+                                            value="{{ old('postal_code') }}"
+                                        >
+                                    </label>
+
+                                    <label class="field-full">
+                                        توضیحات تحویل
+
+                                        <textarea
+                                            name="delivery_note"
+                                            placeholder="توضیحات تکمیلی برای تحویل سفارش"
+                                        >{{ old('delivery_note') }}</textarea>
+                                    </label>
+
+                                </div>
+
+                                <label class="account-checkbox">
+                                    <input
+                                        type="checkbox"
+                                        name="is_default"
+                                        value="1"
+                                        @checked(old('is_default'))
+                                    >
+                                    این آدرس، آدرس پیش‌فرض من باشد
+                                </label>
+
+                                <button
+                                    type="submit"
+                                    class="account-primary-button"
+                                >
+                                    ثبت آدرس
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </section>
+
+
+                {{-- TAB 4: WISHLIST --}}
+
+                @elseif($activeTab === 'wishlist')
+
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+
+                            <div>
+                                <h3>محصولات موردعلاقه من</h3>
+                                <p>
+                                    محصولاتی که برای خریدهای بعدی ذخیره کرده‌ای
+                                </p>
+                            </div>
+
+                            <span class="section-count">
+                                {{ $wishlistCount }} محصول
+                            </span>
+
+                        </div>
+
+
+                        @if($wishlistProducts->isNotEmpty())
+
+                            <div class="account-wishlist-grid">
+
+                                @foreach($wishlistProducts as $product)
+
+                                    <article class="wishlist-product">
+
+                                        <a
+                                            href="{{ route('storefront.products.show', $product->slug) }}"
+                                            class="wishlist-image"
+                                        >
+
+                                            @if($product->image_path)
+
+                                                <img
+                                                    src="{{ str_starts_with($product->image_path, 'http') ? $product->image_path : asset($product->image_path) }}"
+                                                    alt="{{ $product->image_alt ?: $product->name }}"
+                                                    loading="lazy"
+                                                >
+
+                                            @else
+
+                                                <span>SHAHBAZ</span>
+
+                                            @endif
+
+                                        </a>
+
+                                        <div class="wishlist-product-info">
+
+                                            <a
+                                                href="{{ route('storefront.products.show', $product->slug) }}"
+                                            >
+                                                {{ $product->name }}
+                                            </a>
+
+                                            <strong>
+                                                {{ $money($product->price) }}
+                                                تومان
+                                            </strong>
+
+                                        </div>
+
+                                        <form
+                                            action="{{ route('wishlist.destroy', $product) }}"
+                                            method="POST"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit">
+                                                حذف از علاقه‌مندی‌ها
+                                            </button>
+
+                                        </form>
+
+                                    </article>
+
+                                @endforeach
+
+                            </div>
+
+                        @else
+
+                            <div class="account-empty">
+
+                                <span>♡</span>
+
+                                <h3>لیست علاقه‌مندی‌ها خالی است</h3>
+
+                                <p>
+                                    محصولات موردعلاقه‌ات را ذخیره کن
+                                    تا بعداً راحت‌تر پیدایشان کنی.
+                                </p>
+
+                                <a href="{{ route('storefront.home') }}">
+                                    مشاهده محصولات
+                                </a>
+
+                            </div>
+
+                        @endif
+
+                    </section>
+
+
+                {{-- TAB 5: PROFILE --}}
+
+                @elseif($activeTab === 'profile')
+
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+                            <div>
+                                <h3>مشخصات شخصی</h3>
+                                <p>
+                                    اطلاعات پایه حساب کاربری خود را مدیریت کن.
+                                </p>
+                            </div>
+                        </div>
+
+
+                        <form
+                            action="{{ route('account.profile.update') }}"
+                            method="POST"
+                            class="account-form"
+                        >
+                            @csrf
+                            @method('PUT')
+
+                            <div class="account-form-grid">
+
+                                <label>
+                                    نام و نام خانوادگی
+
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        required
+                                        value="{{ old('name', $customer->name) }}"
+                                    >
+                                </label>
+
+                                <label>
+                                    شماره موبایل
+
+                                    <input
+                                        type="text"
+                                        value="{{ $customer->mobile }}"
+                                        readonly
+                                    >
+
+                                    <small>
+                                        تغییر شماره موبایل نیازمند فرایند تأیید جداگانه است.
+                                    </small>
+                                </label>
+
+                                <label class="field-full">
+                                    ایمیل
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value="{{ old('email', $customer->email) }}"
+                                        placeholder="example@email.com"
+                                    >
+                                </label>
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="account-primary-button"
+                            >
+                                ذخیره اطلاعات
+                            </button>
+
+                        </form>
+
+                    </section>
+
+
+                {{-- TAB 6: SECURITY --}}
+
+                @elseif($activeTab === 'security')
+
+                    <section class="account-section">
+
+                        <div class="section-title-row">
+                            <div>
+                                <h3>وضعیت امنیت حساب</h3>
+                                <p>
+                                    وضعیت اطلاعات احراز هویت و حساب مشتری
+                                </p>
+                            </div>
+                        </div>
+
+
+                        <div class="security-list">
+
+                            <article class="security-item">
+
+                                <span class="security-icon">☎</span>
+
+                                <div>
+                                    <strong>شماره موبایل</strong>
+                                    <p>{{ $customer->mobile }}</p>
+                                </div>
+
+                                <span class="{{ $customer->mobile_verified_at ? 'security-ok' : 'security-pending' }}">
+                                    {{ $customer->mobile_verified_at ? 'تأیید شده' : 'تأیید نشده' }}
+                                </span>
+
+                            </article>
+
+
+                            <article class="security-item">
+
+                                <span class="security-icon">✉</span>
+
+                                <div>
+                                    <strong>ایمیل</strong>
+                                    <p>{{ $customer->email ?: 'ایمیلی ثبت نشده است.' }}</p>
+                                </div>
+
+                                <span class="{{ $customer->email_verified_at ? 'security-ok' : 'security-pending' }}">
+                                    {{ $customer->email_verified_at ? 'تأیید شده' : ($customer->email ? 'تأیید نشده' : 'ثبت نشده') }}
+                                </span>
+
+                            </article>
+
+
+                            <article class="security-item">
+
+                                <span class="security-icon">◇</span>
+
+                                <div>
+                                    <strong>وضعیت حساب</strong>
+                                    <p>وضعیت دسترسی به حساب مشتری</p>
+                                </div>
+
+                                <span class="{{ $customer->is_active ? 'security-ok' : 'security-danger' }}">
+                                    {{ $customer->is_active ? 'فعال' : 'غیرفعال' }}
+                                </span>
+
+                            </article>
+
+                        </div>
+
+
+                        <div class="security-information">
+
+                            <strong>نکته امنیتی</strong>
+
+                            <p>
+                                اطلاعات سفارش‌ها و آدرس‌های شما فقط از طریق
+                                حساب احراز هویت‌شده خودتان قابل دسترسی است.
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                @endif
+
+            </main>
 
         </div>
 

@@ -93,6 +93,26 @@ class CheckoutController extends Controller
             $draft = [];
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | بازگرداندن تمام انتخاب‌های پیش‌نویس به فرم
+        |--------------------------------------------------------------------------
+        |
+        | روش ارسال و گزینه ذخیره آدرس در ریشه پیش‌نویس نگهداری می‌شوند،
+        | نه داخل آرایه shipping. برای نمایش صحیح پس از بازگشت، آن‌ها را
+        | به داده‌های فرم اضافه می‌کنیم.
+        */
+
+        $shipping = $draft['shipping'] ?? [];
+
+        $shipping['shipping_method'] =
+            $draft['shipping_method'] ?? null;
+
+        $shipping['save_address'] =
+            (bool) ($draft['save_address'] ?? false);
+
+        $shippingMethods = $this->shippingService->availableMethods();
+
         return view('storefront.checkout', [
 
             'cart' => $cart,
@@ -103,10 +123,9 @@ class CheckoutController extends Controller
 
             'subtotal' => $subtotal,
 
-            'shipping' => $draft['shipping'] ?? [],
+            'shipping' => $shipping,
 
-            'shippingMethods' =>
-                $this->shippingService->availableMethods(),
+            'shippingMethods' => $shippingMethods,
 
         ]);
     }
@@ -490,10 +509,22 @@ class CheckoutController extends Controller
 
         } catch (ValidationException $exception) {
 
+            // هنگام بازگشت به فرم، روش ارسال و تیک ذخیره آدرس نیز حفظ شوند.
+            $oldInput = array_merge(
+                $draft['shipping'] ?? [],
+                [
+                    'shipping_method' =>
+                        $draft['shipping_method'] ?? null,
+
+                    'save_address' =>
+                        (bool) ($draft['save_address'] ?? false),
+                ]
+            );
+
             return redirect()
                 ->route('checkout.index')
                 ->withErrors($exception->errors())
-                ->withInput($draft['shipping']);
+                ->withInput($oldInput);
         }
 
         /*

@@ -426,7 +426,12 @@ class OrderService
             |--------------------------------------------------------------------------
             | رزرو موجودی انبار
             |--------------------------------------------------------------------------
+            |
+            | تعداد واقعی رزروشده را بین ردیف‌های یک محصول تقسیم می‌کنیم.
+            | در حالت پیش‌سفارش، بخش تأمین‌نشده در reserved_quantity ثبت نمی‌شود.
             */
+
+            $reservedQuantitiesByCartItem = [];
 
             foreach (
                 $items->groupBy('product_id')->sortKeys()
@@ -435,14 +440,31 @@ class OrderService
 
                 $product = $products->get($productId);
 
-                $quantity = (int) $productItems
+                $requestedQuantity = (int) $productItems
                     ->sum('quantity');
 
-                $this->inventory->reserveForOrder(
+                $reservedQuantity = $this->inventory->reserveForOrder(
                     $product,
                     $order,
-                    $quantity
+                    $requestedQuantity
                 );
+
+                $remainingReservedQuantity = $reservedQuantity;
+
+                foreach ($productItems as $cartItem) {
+
+                    $lineQuantity = (int) $cartItem->quantity;
+
+                    $lineReservedQuantity = min(
+                        $remainingReservedQuantity,
+                        $lineQuantity
+                    );
+
+                    $reservedQuantitiesByCartItem[(int) $cartItem->id] =
+                        $lineReservedQuantity;
+
+                    $remainingReservedQuantity -= $lineReservedQuantity;
+                }
             }
 
             /*
@@ -495,16 +517,14 @@ class OrderService
                 ]);
 
                 /*
-                 * ثبت تعداد رزروشده روی خود قلم سفارش.
+                 * تعداد واقعی رزروشده روی خود قلم سفارش ذخیره می‌شود.
                  * forceFill برای جلوگیری از وابستگی به fillable است.
                  */
 
                 $orderItem->forceFill([
 
                     'reserved_quantity' =>
-                        $product->track_inventory
-                            ? (int) $item->quantity
-                            : 0,
+                        $reservedQuantitiesByCartItem[(int) $item->id] ?? 0,
 
                 ])->save();
             }

@@ -241,13 +241,16 @@ class InventoryService
     |--------------------------------------------------------------------------
     | رزرو موجودی برای سفارش مشتری
     |--------------------------------------------------------------------------
+    |
+    | خروجی این متد تعداد واقعی رزروشده است. اگر پیش‌سفارش فعال باشد،
+    | ممکن است این مقدار از تعداد درخواستی کمتر باشد.
     */
 
     public function reserveForOrder(
         Product $product,
         Order $order,
         int $quantity
-    ): void {
+    ): int {
 
         // رزرو باید داخل Transaction ثبت سفارش انجام شود.
         if (DB::transactionLevel() === 0) {
@@ -275,7 +278,7 @@ class InventoryService
 
         // محصولات بدون کنترل انبار نیازی به رزرو ندارند.
         if (! $product->track_inventory) {
-            return;
+            return 0;
         }
 
         /*
@@ -294,20 +297,6 @@ class InventoryService
             throw ValidationException::withMessages([
                 'cart' =>
                     "موجودی محصول {$product->name} ثبت نشده است.",
-            ]);
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | بررسی موجودی قابل فروش
-        |--------------------------------------------------------------------------
-        */
-
-        if ($inventory->available_quantity < $quantity) {
-
-            throw ValidationException::withMessages([
-                'cart' =>
-                    "موجودی محصول {$product->name} کافی نیست.",
             ]);
         }
 
@@ -332,11 +321,36 @@ class InventoryService
 
         /*
         |--------------------------------------------------------------------------
+        | محاسبه تعداد قابل رزرو و بررسی پیش‌سفارش
+        |--------------------------------------------------------------------------
+        */
+
+        $availableQuantity = (int) $inventory->available_quantity;
+
+        if (
+            ! $inventory->allow_backorder
+            && $availableQuantity < $quantity
+        ) {
+
+            throw ValidationException::withMessages([
+                'cart' =>
+                    "موجودی محصول {$product->name} کافی نیست.",
+            ]);
+        }
+
+        // در حالت پیش‌سفارش فقط موجودی فیزیکیِ آزاد رزرو می‌شود.
+        $reservedQuantity = min(
+            $availableQuantity,
+            $quantity
+        );
+
+        /*
+        |--------------------------------------------------------------------------
         | افزایش موجودی رزروشده
         |--------------------------------------------------------------------------
         */
 
-        $inventory->reserved_quantity += $quantity;
+        $inventory->reserved_quantity += $reservedQuantity;
 
         $inventory->save();
 
@@ -345,6 +359,15 @@ class InventoryService
         | ثبت گردش رزرو در انبار
         |--------------------------------------------------------------------------
         */
+
+        $backorderedQuantity = $quantity - $reservedQuantity;
+
+        $movementNote = $backorderedQuantity > 0
+            ? "رزرو {$reservedQuantity} عدد از {$quantity} عدد درخواستی؛ "
+                . "تعداد پیش‌سفارش: {$backorderedQuantity} عدد. سفارش "
+                . $order->order_number
+            : "رزرو {$reservedQuantity} عدد برای سفارش "
+                . $order->order_number;
 
         InventoryMovement::create([
 
@@ -365,9 +388,10 @@ class InventoryService
 
             'reference' => $order->order_number,
 
-            'note' => "رزرو {$quantity} عدد برای سفارش "
-                . $order->order_number,
+            'note' => $movementNote,
         ]);
+
+        return $reservedQuantity;
     }
 
     /*
@@ -561,4 +585,5 @@ class InventoryService
         ]);
     }
 }
+
 

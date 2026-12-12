@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductGalleryController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
+
         /*
         |--------------------------------------------------------------------------
         | ورود مدیر
@@ -58,6 +60,7 @@ Route::prefix('admin')
             'account.active',
             'admin.member',
         ])->group(function () {
+
             Route::get('/', AdminDashboardController::class)
                 ->name('dashboard');
 
@@ -78,6 +81,59 @@ Route::prefix('admin')
             ])
                 ->name('customers.status')
                 ->middleware('permission:users.manage');
+
+            /*
+            | مدیریت سفارش‌ها
+            */
+
+            Route::get('/orders', [
+                OrderController::class,
+                'index',
+            ])
+                ->name('orders.index')
+                ->middleware('permission:orders.view');
+
+            Route::get('/orders/{order}', [
+                OrderController::class,
+                'show',
+            ])
+                ->name('orders.show')
+                ->middleware('permission:orders.view');
+
+            Route::patch('/orders/{order}/confirm', [
+                OrderController::class,
+                'confirm',
+            ])
+                ->name('orders.confirm')
+                ->middleware('permission:orders.process');
+
+            Route::patch('/orders/{order}/process', [
+                OrderController::class,
+                'process',
+            ])
+                ->name('orders.process')
+                ->middleware('permission:orders.process');
+
+            Route::post('/orders/{order}/ship', [
+                OrderController::class,
+                'ship',
+            ])
+                ->name('orders.ship')
+                ->middleware('permission:orders.process');
+
+            Route::patch('/orders/{order}/deliver', [
+                OrderController::class,
+                'deliver',
+            ])
+                ->name('orders.deliver')
+                ->middleware('permission:orders.process');
+
+            Route::post('/orders/{order}/cancel', [
+                OrderController::class,
+                'cancel',
+            ])
+                ->name('orders.cancel')
+                ->middleware('permission:orders.cancel');
 
             /*
             | مدیریت محصولات
@@ -151,6 +207,6 @@ Route::prefix('admin')
                 AdminAuthController::class,
                 'logout',
             ])->name('logout');
+
         });
     });
-    
