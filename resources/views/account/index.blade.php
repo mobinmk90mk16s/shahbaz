@@ -7,41 +7,55 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset('css/account-dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/account-dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/account-returns.css') }}?v=1">
 @endsection
 
 @section('content')
 
 @php
-    $tabs = [
-        'overview' => [
-            'label' => 'نمای کلی',
-            'icon' => '⌂',
-        ],
-        'orders' => [
-            'label' => 'سفارش‌های من',
-            'icon' => '▤',
-        ],
-        'addresses' => [
-            'label' => 'آدرس‌های من',
-            'icon' => '⌖',
-        ],
-        'wishlist' => [
-            'label' => 'علاقه‌مندی‌ها',
-            'icon' => '♡',
-        ],
-        'profile' => [
-            'label' => 'اطلاعات شخصی',
-            'icon' => '♙',
-        ],
-        'security' => [
-            'label' => 'امنیت حساب',
-            'icon' => '◇',
-        ],
-    ];
+   
+$tabs = [
+    'overview' => [
+        'label' => 'نمای کلی',
+        'icon' => '⌂',
+    ],
+
+    'orders' => [
+        'label' => 'سفارش‌های من',
+        'icon' => '▤',
+    ],
+
+    'returns' => [
+        'label' => 'مرجوعی کالا',
+        'icon' => '↩',
+    ],
+
+    'addresses' => [
+        'label' => 'آدرس‌های من',
+        'icon' => '⌖',
+    ],
+
+    'wishlist' => [
+        'label' => 'علاقه‌مندی‌ها',
+        'icon' => '♡',
+    ],
+
+    'profile' => [
+        'label' => 'اطلاعات شخصی',
+        'icon' => '♙',
+    ],
+
+    'security' => [
+        'label' => 'امنیت حساب',
+        'icon' => '◇',
+    ],
+];
 
     $tabTitles = [
         'overview' => 'داشبورد من',
         'orders' => 'سفارش‌های من',
+        'returns' => 'درخواست‌های مرجوعی من',
         'addresses' => 'مدیریت آدرس‌ها',
         'wishlist' => 'علاقه‌مندی‌های من',
         'profile' => 'اطلاعات شخصی',
@@ -229,11 +243,19 @@
 
                             <span>{{ $tab['label'] }}</span>
 
-                            @if($key === 'orders' && ($orderStats['open'] ?? 0) > 0)
-                                <span class="nav-count">
-                                    {{ $orderStats['open'] }}
-                                </span>
-                            @endif
+                                @if($key === 'orders' && ($orderStats['open'] ?? 0) > 0)
+
+    <span class="nav-count">
+        {{ $orderStats['open'] }}
+    </span>
+
+@elseif($key === 'returns' && ($returnStats['pending'] ?? 0) > 0)
+
+    <span class="nav-count">
+        {{ $returnStats['pending'] }}
+    </span>
+
+@endif
 
                         </a>
 
@@ -509,6 +531,18 @@
 
 
                 {{-- TAB 3: ADDRESSES --}}
+
+
+                {{-- TAB: RETURNS --}}
+
+@elseif($activeTab === 'returns')
+
+    @include('account.partials.returns', [
+        'returnRequests' => $returnRequests,
+        'returnOrders' => $returnOrders,
+        'returnStats' => $returnStats,
+    ])
+
 
                 @elseif($activeTab === 'addresses')
 

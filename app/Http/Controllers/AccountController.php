@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use App\Models\OrderReturn;
 
 class AccountController extends Controller
 {
@@ -39,6 +40,7 @@ class AccountController extends Controller
             'wishlist',
             'profile',
             'security',
+            'returns',
         ];
 
         $activeTab = (string) $request->query('tab', 'overview');
@@ -70,6 +72,9 @@ class AccountController extends Controller
                 'orderStats' => [],
                 'recentOrders' => collect(),
                 'orders' => null,
+                'returnRequests' => collect(),
+                'returnOrders' => collect(),
+                'returnStats' => [],
                 'addresses' => collect(),
                 'addressCount' => 0,
                 'wishlistProducts' => collect(),
@@ -199,6 +204,97 @@ class AccountController extends Controller
         }
 
         /*
+|--------------------------------------------------------------------------
+| درخواست‌های مرجوعی مشتری
+|--------------------------------------------------------------------------
+*/
+
+$returnRequests = null;
+
+$returnOrders = collect();
+
+$returnStats = [];
+
+if ($activeTab === 'returns') {
+
+    $returnsQuery = OrderReturn::query()
+        ->where('customer_id', $customer->id);
+
+    // آمار درخواست‌ها
+    $returnStats = [
+        'total' => (clone $returnsQuery)->count(),
+
+        'pending' => (clone $returnsQuery)
+            ->where('status', 'pending')
+            ->count(),
+
+        'approved' => (clone $returnsQuery)
+            ->where('status', 'approved')
+            ->count(),
+
+        'received' => (clone $returnsQuery)
+            ->where('status', 'received')
+            ->count(),
+
+        'rejected' => (clone $returnsQuery)
+            ->where('status', 'rejected')
+            ->count(),
+
+        'cancelled' => (clone $returnsQuery)
+            ->where('status', 'cancelled')
+            ->count(),
+    ];
+
+    // تاریخچه مرجوعی‌ها
+    $returnRequests = (clone $returnsQuery)
+        ->with([
+            'order:id,order_number,placed_at',
+
+            'item:id,product_name,product_image,selected_size,selected_color',
+        ])
+        ->latest('created_at')
+        ->paginate(6, ['*'], 'returns_page')
+        ->withQueryString();
+
+    // فقط سفارش‌های تحویل‌شده قابلیت درخواست مرجوعی دارند.
+    $returnOrders = $customer->orders()
+        ->where('status', 'completed')
+        ->where('fulfillment_status', 'delivered')
+        ->with([
+            'items.returnRequests' => function ($query) {
+                $query
+                    ->whereIn(
+                        'status',
+                        OrderReturn::ACTIVE_STATUSES
+                    )
+                    ->select([
+                        'id',
+                        'order_item_id',
+                        'quantity',
+                        'status',
+                    ]);
+            },
+        ])
+        ->latest('placed_at')
+        ->get()
+        ->filter(function ($order) {
+
+            return $order->items->contains(
+                function ($item) {
+
+                    $requestedQuantity = (int) $item
+                        ->returnRequests
+                        ->sum('quantity');
+
+                    return (int) $item->quantity
+                        > $requestedQuantity;
+                }
+            );
+
+        })
+        ->values();
+}
+        /*
         |--------------------------------------------------------------------------
         | نمایش داشبورد
         |--------------------------------------------------------------------------
@@ -221,6 +317,9 @@ class AccountController extends Controller
 
             'orderStatusLabels' => $this->orderStatusLabels(),
             'paymentStatusLabels' => $this->paymentStatusLabels(),
+            'returnRequests' => $returnRequests,
+'returnOrders' => $returnOrders,
+'returnStats' => $returnStats,
         ]);
     }
 
