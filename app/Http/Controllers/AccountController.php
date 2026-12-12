@@ -423,8 +423,7 @@ class AccountController extends Controller
         ): void {
 
             $makeDefault = $data['is_default']
-                || ! $customer->addresses()->exists();
-
+            || ! $customer->addresses()->where('is_default', true)->exists();
             if ($makeDefault) {
                 $customer->addresses()->update([
                     'is_default' => false,

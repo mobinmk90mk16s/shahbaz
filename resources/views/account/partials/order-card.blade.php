@@ -159,13 +159,11 @@
 
                                 $stepClass = '';
 
-                                if ($currentStep !== false) {
-                                    if ($stepIndex < $currentStep) {
-                                        $stepClass = 'is-done';
-                                    } elseif ($stepIndex === $currentStep) {
-                                        $stepClass = 'is-current';
-                                    }
-                                }
+                                    if ($order->status === 'completed' || $stepIndex < $currentStep) {
+    $stepClass = 'is-done';
+} elseif ($stepIndex === $currentStep) {
+    $stepClass = 'is-current';
+}
                             @endphp
 
                             <div class="order-progress-step {{ $stepClass }}">
@@ -545,7 +543,6 @@
                     </p>
 
                 @endif
-                
 
             </section>
 
