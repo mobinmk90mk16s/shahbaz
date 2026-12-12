@@ -69,7 +69,7 @@ class RolePermissionSeeder extends Seeder
 
                 'orders.cancel' => 'لغو سفارش‌ها',
 
-                'returns.manage' => 'مدیریت مرجوعی و تعویض',
+                'returns.manage' => 'مدیریت مرجوعی کالا',
 
                 'coupons.manage' => 'مدیریت تخفیف‌ها',
 
@@ -154,3 +154,4 @@ class RolePermissionSeeder extends Seeder
         });
     }
 }
+

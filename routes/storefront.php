@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\GuestMigrationController;
+use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,7 @@ Route::get(
 */
 
 foreach (['men', 'women', 'kids', 'bags-shoes'] as $categorySlug) {
+
     Route::get(
         '/' . $categorySlug,
         [StorefrontController::class, 'category']
@@ -141,85 +143,69 @@ Route::post(
 |--------------------------------------------------------------------------
 */
 
-// صفحه حساب کاربری برای مهمان و مشتری
 Route::get(
     '/account',
     [AccountController::class, 'index']
 )->name('account.index');
 
-// ذخیره اطلاعات مهمان
 Route::post(
     '/account/guest-profile',
     [AccountController::class, 'saveGuestProfile']
 )
-    ->middleware([
-        'guest:customer',
-        'throttle:10,1',
-    ])
+    ->middleware('throttle:10,1')
     ->name('account.guest-profile');
 
-/*
-|--------------------------------------------------------------------------
-| عملیات اختصاصی مشتریان واردشده
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware('auth:customer')->group(function () {
-
-    /*
-    |----------------------------------------------------------------------
-    | اطلاعات شخصی
-    |----------------------------------------------------------------------
-    */
+Route::middleware('auth')->group(function () {
 
     Route::put(
         '/account/profile',
         [AccountController::class, 'update']
     )->name('account.profile.update');
 
-    /*
-    |----------------------------------------------------------------------
-    | مدیریت آدرس‌ها
-    |----------------------------------------------------------------------
-    */
+});
 
+/*
+|--------------------------------------------------------------------------
+| حساب مشتری و عملیات مرجوعی
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:customer')->group(function () {
+
+    // ثبت درخواست مرجوعی
     Route::post(
-        '/account/addresses',
-        [AccountController::class, 'storeAddress']
+        '/account/returns',
+        [ReturnController::class, 'store']
     )
-        ->middleware('throttle:20,1')
-        ->name('account.addresses.store');
+        ->middleware('throttle:5,1')
+        ->name('account.returns.store');
 
-    Route::put(
-        '/account/addresses/{address}',
-        [AccountController::class, 'updateAddress']
+    // لغو درخواست مرجوعی
+    Route::post(
+        '/account/returns/{orderReturn}/cancel',
+        [ReturnController::class, 'cancel']
     )
-        ->middleware('throttle:20,1')
-        ->name('account.addresses.update');
+        ->whereNumber('orderReturn')
+        ->middleware('throttle:5,1')
+        ->name('account.returns.cancel');
 
-    Route::patch(
-        '/account/addresses/{address}/default',
-        [AccountController::class, 'setDefaultAddress']
-    )
-        ->name('account.addresses.default');
+});
 
-    Route::delete(
-        '/account/addresses/{address}',
-        [AccountController::class, 'destroyAddress']
-    )
-        ->name('account.addresses.destroy');
+/*
+|--------------------------------------------------------------------------
+| Checkout و چرخه سفارش
+|--------------------------------------------------------------------------
+*/
 
-    /*
-    |----------------------------------------------------------------------
-    | Checkout
-    |----------------------------------------------------------------------
-    */
+Route::middleware('auth:customer')->group(function () {
 
+    // نمایش Checkout
     Route::get(
         '/checkout',
         [CheckoutController::class, 'index']
     )->name('checkout.index');
 
+    // اعتبارسنجی و بررسی اطلاعات
     Route::post(
         '/checkout',
         [CheckoutController::class, 'store']
@@ -227,11 +213,13 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.store');
 
+    // صفحه بررسی نهایی
     Route::get(
         '/checkout/review',
         [CheckoutController::class, 'review']
     )->name('checkout.review');
 
+    // ثبت نهایی سفارش
     Route::post(
         '/checkout/place',
         [CheckoutController::class, 'place']
@@ -239,6 +227,7 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.place');
 
+    // رسید سفارش
     Route::get(
         '/checkout/success/{orderNumber}',
         [CheckoutController::class, 'success']

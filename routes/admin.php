@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductGalleryController;
+use App\Http\Controllers\Admin\ReturnController as AdminReturnController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
@@ -51,7 +52,7 @@ Route::prefix('admin')
 
         /*
         |--------------------------------------------------------------------------
-        | بخش‌های محافظت‌شدهٔ پنل مدیریت
+        | بخش‌های محافظت‌شده پنل مدیریت
         |--------------------------------------------------------------------------
         */
 
@@ -61,11 +62,17 @@ Route::prefix('admin')
             'admin.member',
         ])->group(function () {
 
+            /*
+            | داشبورد
+            */
+
             Route::get('/', AdminDashboardController::class)
                 ->name('dashboard');
 
             /*
+            |--------------------------------------------------------------------------
             | مدیریت مشتریان
+            |--------------------------------------------------------------------------
             */
 
             Route::get('/customers', [
@@ -83,7 +90,9 @@ Route::prefix('admin')
                 ->middleware('permission:users.manage');
 
             /*
+            |--------------------------------------------------------------------------
             | مدیریت سفارش‌ها
+            |--------------------------------------------------------------------------
             */
 
             Route::get('/orders', [
@@ -136,14 +145,68 @@ Route::prefix('admin')
                 ->middleware('permission:orders.cancel');
 
             /*
+            |--------------------------------------------------------------------------
+            | مدیریت مرجوعی کالا
+            |--------------------------------------------------------------------------
+            */
+
+            // فهرست درخواست‌های مرجوعی
+            Route::get('/returns', [
+                AdminReturnController::class,
+                'index',
+            ])
+                ->name('returns.index')
+                ->middleware('permission:returns.manage');
+
+            // جزئیات درخواست مرجوعی
+            Route::get('/returns/{orderReturn}', [
+                AdminReturnController::class,
+                'show',
+            ])
+                ->whereNumber('orderReturn')
+                ->name('returns.show')
+                ->middleware('permission:returns.manage');
+
+            // تأیید درخواست مرجوعی
+            Route::patch('/returns/{orderReturn}/approve', [
+                AdminReturnController::class,
+                'approve',
+            ])
+                ->whereNumber('orderReturn')
+                ->name('returns.approve')
+                ->middleware('permission:returns.manage');
+
+            // رد درخواست مرجوعی
+            Route::patch('/returns/{orderReturn}/reject', [
+                AdminReturnController::class,
+                'reject',
+            ])
+                ->whereNumber('orderReturn')
+                ->name('returns.reject')
+                ->middleware('permission:returns.manage');
+
+            // دریافت و بررسی کالای مرجوعی
+            Route::patch('/returns/{orderReturn}/receive', [
+                AdminReturnController::class,
+                'receive',
+            ])
+                ->whereNumber('orderReturn')
+                ->name('returns.receive')
+                ->middleware('permission:returns.manage');
+
+            /*
+            |--------------------------------------------------------------------------
             | مدیریت محصولات
+            |--------------------------------------------------------------------------
             */
 
             Route::resource('products', ProductController::class)
                 ->middleware('permission:catalog.manage');
 
             /*
+            |--------------------------------------------------------------------------
             | مدیریت گالری تصاویر محصولات
+            |--------------------------------------------------------------------------
             */
 
             Route::post(
@@ -175,7 +238,9 @@ Route::prefix('admin')
                 ->middleware('permission:catalog.manage');
 
             /*
+            |--------------------------------------------------------------------------
             | مدیریت انبار
+            |--------------------------------------------------------------------------
             */
 
             Route::get('/inventory', [
@@ -200,7 +265,9 @@ Route::prefix('admin')
                 ->middleware('permission:inventory.manage');
 
             /*
+            |--------------------------------------------------------------------------
             | خروج مدیر
+            |--------------------------------------------------------------------------
             */
 
             Route::post('/logout', [
@@ -210,3 +277,4 @@ Route::prefix('admin')
 
         });
     });
+
