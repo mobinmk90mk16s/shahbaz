@@ -10,6 +10,7 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number',
+        'checkout_key',
         'customer_id',
         'user_id',
         'guest_token_hash',
@@ -44,48 +45,97 @@ class Order extends Model
             'shipping_total' => 'integer',
             'tax_total' => 'integer',
             'grand_total' => 'integer',
+
             'shipping_address_snapshot' => 'array',
             'billing_address_snapshot' => 'array',
+
             'placed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | ارتباط با مشتری
+    |--------------------------------------------------------------------------
+    */
+
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(Customer::class, 'customer_id');
+        return $this->belongsTo(
+            Customer::class,
+            'customer_id'
+        );
     }
 
-    /**
-     * رابطهٔ قبلی تا پایان انتقال داده‌ها حفظ می‌شود.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | ارتباط قدیمی با جدول users
+    |--------------------------------------------------------------------------
+    */
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | آدرس ارسال سفارش
+    |--------------------------------------------------------------------------
+    */
+
     public function shippingAddress(): BelongsTo
     {
-        return $this->belongsTo(Address::class, 'shipping_address_id');
+        return $this->belongsTo(
+            Address::class,
+            'shipping_address_id'
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | اقلام سفارش
+    |--------------------------------------------------------------------------
+    */
 
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | پرداخت‌های سفارش
+    |--------------------------------------------------------------------------
+    */
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | اطلاعات ارسال سفارش
+    |--------------------------------------------------------------------------
+    */
 
     public function shipments(): HasMany
     {
         return $this->hasMany(Shipment::class);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | تاریخچه وضعیت سفارش
+    |--------------------------------------------------------------------------
+    */
+
     public function statusHistory(): HasMany
     {
-        return $this->hasMany(OrderStatusHistory::class);
+        return $this->hasMany(
+            OrderStatusHistory::class
+        );
     }
 }

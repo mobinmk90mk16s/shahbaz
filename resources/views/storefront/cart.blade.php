@@ -485,7 +485,17 @@ body[data-page="cart"] #page-main.page-motion-enter {
                     <article class="cart-page-row cart-unavailable-row"><div class="cart-page-info"><strong>این محصول دیگر در دسترس نیست</strong><span>برای اصلاح سبد، این ردیف را حذف کن.</span></div><form action="{{ route('cart.items.destroy',$item) }}" method="POST">@csrf @method('DELETE')<button class="icon-button" type="submit" aria-label="حذف محصول ناموجود"><x-icon name="trash" /></button></form></article>
                 @endif
             @endforeach
-        </div><aside class="cart-subtotal"><h2>خلاصه سبد</h2><div><span>تعداد اقلام</span><strong>{{ $cart->quantity }}</strong></div><div><span>جمع کالاها</span><strong>{{ number_format($cart->subtotal) }} تومان</strong></div><p>اتصال به ثبت سفارش، محاسبه ارسال و درگاه پرداخت هنوز در این مرحله فعال نشده است.</p><button class="button button-dark button-full" type="button" disabled>ثبت سفارش (به‌زودی)</button><a class="button button-light button-full" href="{{ route('storefront.home') }}">ادامه خرید</a></aside></div>
+        </div><aside class="cart-subtotal"><h2>خلاصه سبد</h2><div><span>تعداد اقلام</span><strong>{{ $cart->quantity }}</strong></div><div><span>جمع کالاها</span><strong>{{ number_format($cart->subtotal) }} تومان</strong></div>
+
+        <p>
+    برای تکمیل اطلاعات ارسال، فرایند خرید را ادامه دهید.
+</p>
+        
+        <a href="{{ route('checkout.index') }}"
+   class="button button-dark button-full">
+    ادامه فرایند خرید
+</a>
+        <a class="button button-light button-full" href="{{ route('storefront.home') }}">ادامه خرید</a></aside></div>
     @else
         <div class="empty-state large-empty-state"><div class="empty-state-icon"><x-icon name="bag" /></div><h2>سبد خریدت خالی است</h2><p>با دیدن محصولات شهباز، اولین انتخابته به سبد اضافه کن.</p><a class="button button-dark" href="{{ route('storefront.home') }}">مشاهده محصولات</a></div>
     @endif

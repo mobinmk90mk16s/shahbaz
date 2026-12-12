@@ -40,3 +40,16 @@ Artisan::command('shahbaz:make-super-admin {mobile}', function (string $mobile) 
 
     return Command::SUCCESS;
 })->purpose('Assign the super-admin role to an existing admin account');
+
+
+/*
+|--------------------------------------------------------------------------
+| Order Cycle Scheduler
+|--------------------------------------------------------------------------
+*/
+
+\Illuminate\Support\Facades\Schedule::command(
+    'shahbaz:expire-unpaid-orders'
+)
+    ->everyMinute()
+    ->withoutOverlapping(10);
