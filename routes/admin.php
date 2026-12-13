@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
@@ -14,11 +15,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | ورود مدیر
-        |--------------------------------------------------------------------------
-        */
+        // ورود مدیر
 
         Route::get('/login', [
             AdminAuthController::class,
@@ -50,11 +47,7 @@ Route::prefix('admin')
             'passwordLogin',
         ])->name('login.password.submit');
 
-        /*
-        |--------------------------------------------------------------------------
-        | بخش‌های محافظت‌شده پنل مدیریت
-        |--------------------------------------------------------------------------
-        */
+        // بخش‌های محافظت‌شده پنل مدیریت
 
         Route::middleware([
             'auth:admin',
@@ -62,18 +55,12 @@ Route::prefix('admin')
             'admin.member',
         ])->group(function () {
 
-            /*
-            | داشبورد
-            */
+            // داشبورد
 
             Route::get('/', AdminDashboardController::class)
                 ->name('dashboard');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت مشتریان
-            |--------------------------------------------------------------------------
-            */
+            // مشتریان
 
             Route::get('/customers', [
                 CustomerController::class,
@@ -89,11 +76,7 @@ Route::prefix('admin')
                 ->name('customers.status')
                 ->middleware('permission:users.manage');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت سفارش‌ها
-            |--------------------------------------------------------------------------
-            */
+            // سفارش‌ها
 
             Route::get('/orders', [
                 OrderController::class,
@@ -144,13 +127,8 @@ Route::prefix('admin')
                 ->name('orders.cancel')
                 ->middleware('permission:orders.cancel');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت مرجوعی کالا
-            |--------------------------------------------------------------------------
-            */
+            // مرجوعی کالا
 
-            // فهرست درخواست‌های مرجوعی
             Route::get('/returns', [
                 AdminReturnController::class,
                 'index',
@@ -158,7 +136,6 @@ Route::prefix('admin')
                 ->name('returns.index')
                 ->middleware('permission:returns.manage');
 
-            // جزئیات درخواست مرجوعی
             Route::get('/returns/{orderReturn}', [
                 AdminReturnController::class,
                 'show',
@@ -167,7 +144,6 @@ Route::prefix('admin')
                 ->name('returns.show')
                 ->middleware('permission:returns.manage');
 
-            // تأیید درخواست مرجوعی
             Route::patch('/returns/{orderReturn}/approve', [
                 AdminReturnController::class,
                 'approve',
@@ -176,7 +152,6 @@ Route::prefix('admin')
                 ->name('returns.approve')
                 ->middleware('permission:returns.manage');
 
-            // رد درخواست مرجوعی
             Route::patch('/returns/{orderReturn}/reject', [
                 AdminReturnController::class,
                 'reject',
@@ -185,7 +160,6 @@ Route::prefix('admin')
                 ->name('returns.reject')
                 ->middleware('permission:returns.manage');
 
-            // دریافت و بررسی کالای مرجوعی
             Route::patch('/returns/{orderReturn}/receive', [
                 AdminReturnController::class,
                 'receive',
@@ -194,20 +168,59 @@ Route::prefix('admin')
                 ->name('returns.receive')
                 ->middleware('permission:returns.manage');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت محصولات
-            |--------------------------------------------------------------------------
-            */
+            // مدیریت تخفیف‌ها
+
+            Route::get('/coupons', [
+                CouponController::class,
+                'index',
+            ])
+                ->name('coupons.index')
+                ->middleware('permission:coupons.manage');
+
+            Route::get('/coupons/create', [
+                CouponController::class,
+                'create',
+            ])
+                ->name('coupons.create')
+                ->middleware('permission:coupons.manage');
+
+            Route::post('/coupons', [
+                CouponController::class,
+                'store',
+            ])
+                ->name('coupons.store')
+                ->middleware('permission:coupons.manage');
+
+            Route::get('/coupons/{coupon}/edit', [
+                CouponController::class,
+                'edit',
+            ])
+                ->whereNumber('coupon')
+                ->name('coupons.edit')
+                ->middleware('permission:coupons.manage');
+
+            Route::put('/coupons/{coupon}', [
+                CouponController::class,
+                'update',
+            ])
+                ->whereNumber('coupon')
+                ->name('coupons.update')
+                ->middleware('permission:coupons.manage');
+
+            Route::patch('/coupons/{coupon}/status', [
+                CouponController::class,
+                'toggleStatus',
+            ])
+                ->whereNumber('coupon')
+                ->name('coupons.status')
+                ->middleware('permission:coupons.manage');
+
+            // محصولات
 
             Route::resource('products', ProductController::class)
                 ->middleware('permission:catalog.manage');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت گالری تصاویر محصولات
-            |--------------------------------------------------------------------------
-            */
+            // گالری تصاویر محصولات
 
             Route::post(
                 'products/{product}/gallery',
@@ -237,11 +250,7 @@ Route::prefix('admin')
                 ->name('products.gallery.move')
                 ->middleware('permission:catalog.manage');
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیریت انبار
-            |--------------------------------------------------------------------------
-            */
+            // انبار
 
             Route::get('/inventory', [
                 InventoryController::class,
@@ -264,11 +273,7 @@ Route::prefix('admin')
                 ->name('inventory.issue')
                 ->middleware('permission:inventory.manage');
 
-            /*
-            |--------------------------------------------------------------------------
-            | خروج مدیر
-            |--------------------------------------------------------------------------
-            */
+            // خروج
 
             Route::post('/logout', [
                 AdminAuthController::class,

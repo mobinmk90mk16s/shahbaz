@@ -1,3 +1,4 @@
+
 <aside class="sidebar" id="sidebar">
 
     {{-- لوگو و برند --}}
@@ -21,7 +22,6 @@
 
     </div>
 
-
     {{-- اطلاعات فروشگاه --}}
 
     <div class="store">
@@ -35,13 +35,9 @@
 
     </div>
 
-
-    {{-- کاربر فعلی پنل مدیریت --}}
-
     @php
         $sidebarAdmin = auth('admin')->user();
     @endphp
-
 
     <small class="nav-caption">منوی اصلی</small>
 
@@ -54,11 +50,9 @@
             class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
 
             <span>▦</span>
-
             داشبورد
 
         </a>
-
 
         {{-- محصولات --}}
 
@@ -69,13 +63,11 @@
                 class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
 
                 <span>◇</span>
-
                 محصولات
 
             </a>
 
         @endif
-
 
         {{-- انبارداری --}}
 
@@ -86,13 +78,11 @@
                 class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}">
 
                 <span>▣</span>
-
                 انبارداری
 
             </a>
 
         @endif
-
 
         {{-- مشتریان --}}
 
@@ -103,27 +93,19 @@
                 class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
 
                 <span>♙</span>
-
                 مشتریان
 
             </a>
 
         @else
 
-            <span
-                class="nav-link nav-link-disabled"
-                aria-disabled="true">
-
+            <span class="nav-link nav-link-disabled" aria-disabled="true">
                 <span>♙</span>
-
                 مشتریان
-
                 <em>بدون دسترسی</em>
-
             </span>
 
         @endif
-
 
         {{-- سفارش‌ها --}}
 
@@ -134,29 +116,21 @@
                 class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
 
                 <span>▤</span>
-
                 سفارش‌ها
 
             </a>
 
         @else
 
-            <span
-                class="nav-link nav-link-disabled"
-                aria-disabled="true">
-
+            <span class="nav-link nav-link-disabled" aria-disabled="true">
                 <span>▤</span>
-
                 سفارش‌ها
-
                 <em>بدون دسترسی</em>
-
             </span>
 
         @endif
 
-
-        {{-- مدیریت مرجوعی کالا --}}
+        {{-- مرجوعی کالا --}}
 
         @if($sidebarAdmin?->hasPermission('returns.manage'))
 
@@ -165,89 +139,68 @@
                 class="nav-link {{ request()->routeIs('admin.returns.*') ? 'active' : '' }}">
 
                 <span>↩</span>
-
                 مرجوعی کالا
 
             </a>
 
         @else
 
-            <span
-                class="nav-link nav-link-disabled"
-                aria-disabled="true">
-
+            <span class="nav-link nav-link-disabled" aria-disabled="true">
                 <span>↩</span>
-
                 مرجوعی کالا
-
                 <em>بدون دسترسی</em>
-
             </span>
 
         @endif
 
-
         {{-- تخفیف‌ها --}}
 
-        <span
-            class="nav-link nav-link-disabled"
-            aria-disabled="true">
+        @if($sidebarAdmin?->hasPermission('coupons.manage'))
 
-            <span>％</span>
+            <a
+                href="{{ route('admin.coupons.index') }}"
+                class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
 
-            تخفیف‌ها
+                <span>％</span>
+                تخفیف‌ها
 
-            <em>به‌زودی</em>
+            </a>
 
-        </span>
+        @else
 
+            <span class="nav-link nav-link-disabled" aria-disabled="true">
+                <span>％</span>
+                تخفیف‌ها
+                <em>بدون دسترسی</em>
+            </span>
+
+        @endif
 
         {{-- امور مالی --}}
 
-        <span
-            class="nav-link nav-link-disabled"
-            aria-disabled="true">
-
+        <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>◈</span>
-
             امور مالی
-
             <em>به‌زودی</em>
-
         </span>
-
 
         {{-- گزارش‌ها --}}
 
-        <span
-            class="nav-link nav-link-disabled"
-            aria-disabled="true">
-
+        <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>▥</span>
-
             گزارش‌ها
-
             <em>به‌زودی</em>
-
         </span>
-
 
         {{-- بنرهای سایت --}}
 
-        <span
-            class="nav-link nav-link-disabled"
-            aria-disabled="true">
-
+        <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>▧</span>
-
             بنرهای سایت
-
             <em>به‌زودی</em>
-
         </span>
 
     </nav>
-
 
     {{-- بخش مدیریت --}}
 
@@ -255,20 +208,13 @@
 
     <nav>
 
-        <span
-            class="nav-link nav-link-disabled"
-            aria-disabled="true">
-
+        <span class="nav-link nav-link-disabled" aria-disabled="true">
             <span>⚙</span>
-
             تنظیمات فروشگاه
-
             <em>به‌زودی</em>
-
         </span>
 
     </nav>
-
 
     {{-- قسمت پایین سایدبار --}}
 
@@ -285,15 +231,12 @@
 
         </div>
 
-
         {{-- اطلاعات مدیر --}}
 
         <div class="admin">
 
             <div class="avatar">
-
                 {{ mb_substr($sidebarAdmin?->name ?? 'م', 0, 1, 'UTF-8') }}
-
             </div>
 
             <div>
@@ -307,7 +250,6 @@
                 </small>
 
             </div>
-
 
             {{-- خروج از حساب مدیریت --}}
 
@@ -335,3 +277,4 @@
     </div>
 
 </aside>
+
