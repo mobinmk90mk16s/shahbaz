@@ -13,18 +13,11 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-
-            /*
-            |--------------------------------------------------------------------------
-            | نقش‌های مدیریتی
-            |--------------------------------------------------------------------------
-            */
-
             $roles = [
                 [
                     'name' => 'مدیر کل',
                     'slug' => Admin::ROLE_SUPER_ADMIN,
-                    'description' => 'دسترسی کامل به تمام بخش‌های مدیریتی',
+                    'description' => 'دسترسی کامل به بخش‌های مدیریتی',
                 ],
                 [
                     'name' => 'مدیر فروشگاه',
@@ -32,9 +25,9 @@ class RolePermissionSeeder extends Seeder
                     'description' => 'مدیریت عملیات فروشگاه',
                 ],
                 [
-                    'name' => 'مسئول فروش',
+                    'name' => 'دستیار فروش دوم',
                     'slug' => Admin::ROLE_SALES_ASSISTANT,
-                    'description' => 'مدیریت عملیات مجاز سفارش‌ها',
+                    'description' => 'دسترسی ثابت به محصولات، انبار و سفارش‌ها',
                 ],
             ];
 
@@ -45,45 +38,23 @@ class RolePermissionSeeder extends Seeder
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | مجوزهای مدیریتی
-            |--------------------------------------------------------------------------
-            */
-
             $permissions = [
-
                 'dashboard.view' => 'مشاهده داشبورد',
-
-                'catalog.manage' => 'مدیریت محصولات',
-
-                'inventory.manage' => 'مدیریت انبار',
-
+                'catalog.manage' => 'مدیریت کاتالوگ محصولات',
+                'inventory.manage' => 'مدیریت موجودی انبار',
                 'users.manage' => 'مدیریت مشتریان',
-
                 'orders.manage' => 'مدیریت کامل سفارش‌ها',
-
                 'orders.view' => 'مشاهده سفارش‌ها',
-
                 'orders.process' => 'پردازش سفارش‌ها',
-
                 'orders.cancel' => 'لغو سفارش‌ها',
-
-                'returns.manage' => 'مدیریت مرجوعی کالا',
-
-                'coupons.manage' => 'مدیریت تخفیف‌ها',
-
+                'returns.manage' => 'مدیریت مرجوعی‌ها',
+                'coupons.manage' => 'مدیریت کدهای تخفیف',
                 'reports.view' => 'مشاهده گزارش‌ها',
-
                 'finance.manage' => 'مدیریت امور مالی',
-
                 'banners.manage' => 'مدیریت بنرهای سایت',
-
-                'admins.manage' => 'مدیریت مدیران',
-
-                'settings.manage' => 'مدیریت تنظیمات',
-
-                'activity.view' => 'مشاهده فعالیت مدیران',
+                'admins.manage' => 'مدیریت ادمین‌ها و دسترسی‌ها',
+                'settings.manage' => 'مدیریت تنظیمات فروشگاه',
+                'activity.view' => 'مشاهده فعالیت مدیرها',
             ];
 
             foreach ($permissions as $slug => $name) {
@@ -93,65 +64,41 @@ class RolePermissionSeeder extends Seeder
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیر کل
-            |--------------------------------------------------------------------------
-            */
+            $permissionIds = Permission::query()->pluck('id', 'slug');
 
-            Role::where('slug', Admin::ROLE_SUPER_ADMIN)
-                ->firstOrFail()
-                ->permissions()
-                ->sync(
-                    Permission::pluck('id')->all()
-                );
+            $rolePermissions = [
+                Admin::ROLE_SUPER_ADMIN => array_keys($permissions),
 
-            /*
-            |--------------------------------------------------------------------------
-            | مدیر فروشگاه
-            |--------------------------------------------------------------------------
-            */
+                Admin::ROLE_STORE_MANAGER => [
+                    'dashboard.view',
+                    'catalog.manage',
+                    'inventory.manage',
+                    'orders.manage',
+                    'orders.view',
+                    'orders.process',
+                    'orders.cancel',
+                    'returns.manage',
+                    'coupons.manage',
+                    'reports.view',
+                ],
 
-            Role::where('slug', Admin::ROLE_STORE_MANAGER)
-                ->firstOrFail()
-                ->permissions()
-                ->sync(
-                    Permission::whereIn('slug', [
+                Admin::ROLE_SALES_ASSISTANT => Admin::SALES_ASSISTANT_PERMISSIONS,
+            ];
 
-                        'dashboard.view',
-                        'catalog.manage',
-                        'inventory.manage',
-                        'orders.manage',
-                        'orders.view',
-                        'orders.process',
-                        'orders.cancel',
-                        'returns.manage',
-                        'coupons.manage',
-                        'reports.view',
+            foreach ($rolePermissions as $roleSlug => $slugs) {
+                $role = Role::query()
+                    ->where('slug', $roleSlug)
+                    ->firstOrFail();
 
-                    ])->pluck('id')->all()
-                );
+                $ids = collect($slugs)
+                    ->map(fn (string $slug) => $permissionIds->get($slug))
+                    ->filter()
+                    ->values()
+                    ->all();
 
-            /*
-            |--------------------------------------------------------------------------
-            | مسئول فروش
-            |--------------------------------------------------------------------------
-            */
-
-            Role::where('slug', Admin::ROLE_SALES_ASSISTANT)
-                ->firstOrFail()
-                ->permissions()
-                ->sync(
-                    Permission::whereIn('slug', [
-
-                        'dashboard.view',
-                        'orders.view',
-                        'orders.process',
-
-                    ])->pluck('id')->all()
-                );
-
+                // اجرای دوباره، دسترسی‌های قبلی را حذف نمی‌کند.
+                $role->permissions()->syncWithoutDetaching($ids);
+            }
         });
     }
 }
-

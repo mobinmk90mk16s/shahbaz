@@ -12,22 +12,27 @@ class Admin extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /*
-    |--------------------------------------------------------------------------
-    | نقش‌های مدیریتی
-    |--------------------------------------------------------------------------
-    */
-
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
     public const ROLE_STORE_MANAGER = 'store_manager';
 
     public const ROLE_SALES_ASSISTANT = 'sales_assistant';
 
+    public const ROLE_CUSTOM_ADMIN = 'admin';
+
     public const ROLES = [
         self::ROLE_SUPER_ADMIN,
         self::ROLE_STORE_MANAGER,
         self::ROLE_SALES_ASSISTANT,
+        self::ROLE_CUSTOM_ADMIN,
+    ];
+
+    public const SALES_ASSISTANT_PERMISSIONS = [
+        'dashboard.view',
+        'catalog.manage',
+        'inventory.manage',
+        'orders.view',
+        'orders.process',
     ];
 
     protected $fillable = [
@@ -54,12 +59,6 @@ class Admin extends Authenticatable
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | روابط دیتابیس
-    |--------------------------------------------------------------------------
-    */
-
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -70,35 +69,30 @@ class Admin extends Authenticatable
         );
     }
 
+    public function permissions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Permission::class,
+            'admin_permission',
+            'admin_id',
+            'permission_id'
+        );
+    }
+
     public function activityLogs(): HasMany
     {
-        return $this->hasMany(
-            AdminActivityLog::class,
-            'admin_id'
-        );
+        return $this->hasMany(AdminActivityLog::class, 'admin_id');
     }
 
     public function inventoryMovements(): HasMany
     {
-        return $this->hasMany(
-            InventoryMovement::class,
-            'admin_id'
-        );
+        return $this->hasMany(InventoryMovement::class, 'admin_id');
     }
 
     public function orderStatusHistories(): HasMany
     {
-        return $this->hasMany(
-            OrderStatusHistory::class,
-            'admin_id'
-        );
+        return $this->hasMany(OrderStatusHistory::class, 'admin_id');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | بررسی نقش و سطح دسترسی
-    |--------------------------------------------------------------------------
-    */
 
     public function hasRole(string $role): bool
     {
@@ -115,66 +109,67 @@ class Admin extends Authenticatable
             return true;
         }
 
+        // مدیریت ادمین‌ها و Permissionها فقط برای مدیر کل است.
+        if ($permission === 'admins.manage') {
+            return false;
+        }
+
+        if ($this->isCustomAdmin()) {
+            return $this->permissions()
+                ->where('slug', $permission)
+                ->exists();
+        }
+
+        if ($this->isSalesAssistant()) {
+            return in_array(
+                $permission,
+                self::SALES_ASSISTANT_PERMISSIONS,
+                true
+            );
+        }
+
         return Role::query()
             ->where('slug', $this->role)
             ->whereHas(
                 'permissions',
-                fn ($query) => $query->where(
-                    'slug',
-                    $permission
-                )
+                fn ($query) => $query->where('slug', $permission)
             )
             ->exists();
     }
 
     public function isAdminMember(): bool
     {
-        return in_array(
-            $this->role,
-            self::ROLES,
-            true
-        );
+        return in_array($this->role, self::ROLES, true);
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->hasRole(
-            self::ROLE_SUPER_ADMIN
-        );
+        return $this->hasRole(self::ROLE_SUPER_ADMIN);
     }
 
     public function isStoreManager(): bool
     {
-        return $this->hasRole(
-            self::ROLE_STORE_MANAGER
-        );
+        return $this->hasRole(self::ROLE_STORE_MANAGER);
     }
 
     public function isSalesAssistant(): bool
     {
-        return $this->hasRole(
-            self::ROLE_SALES_ASSISTANT
-        );
+        return $this->hasRole(self::ROLE_SALES_ASSISTANT);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | عنوان فارسی نقش مدیر
-    |--------------------------------------------------------------------------
-    */
+    public function isCustomAdmin(): bool
+    {
+        return $this->hasRole(self::ROLE_CUSTOM_ADMIN);
+    }
 
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {
-
             self::ROLE_SUPER_ADMIN => 'مدیر کل',
-
             self::ROLE_STORE_MANAGER => 'مدیر فروشگاه',
-
-            self::ROLE_SALES_ASSISTANT => 'مسئول فروش',
-
+            self::ROLE_SALES_ASSISTANT => 'دستیار فروش دوم',
+            self::ROLE_CUSTOM_ADMIN => 'ادمین',
             default => 'نقش نامشخص',
         };
     }
 }
-
