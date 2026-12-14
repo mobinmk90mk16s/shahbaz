@@ -16,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 class OrderService
 {
     public function __construct(
-        private readonly InventoryService $inventory
+        private readonly InventoryService $inventory,
+        private readonly CouponService $coupons
     ) {}
 
     /*
@@ -312,7 +313,30 @@ class OrderService
             |--------------------------------------------------------------------------
             */
 
+            $couponCode = null;
+            $coupon = null;
             $discountTotal = 0;
+
+            if ($review !== null) {
+                $couponCode = trim(
+                    (string) ($review['coupon_code'] ?? '')
+                );
+            }
+
+            if ($couponCode !== '') {
+                $couponQuote = $this->coupons->quote(
+                    $couponCode,
+                    $customer,
+                    $subtotal,
+                    lock: true
+                );
+
+                $coupon = $couponQuote['coupon'];
+                $couponCode = $couponQuote['code'];
+                $discountTotal = (int) $couponQuote['discount'];
+            } else {
+                $couponCode = null;
+            }
 
             $taxTotal = 0;
 
@@ -390,6 +414,9 @@ class OrderService
                 'grand_total' =>
                     $grandTotal,
 
+                'coupon_code' =>
+                    $couponCode,
+
                 'shipping_address_snapshot' =>
                     $addressData,
 
@@ -399,6 +426,15 @@ class OrderService
                 'placed_at' =>
                     now(),
             ]);
+
+            if ($coupon !== null && $discountTotal > 0) {
+                $this->coupons->redeem(
+                    $coupon,
+                    $order,
+                    $customer,
+                    $discountTotal
+                );
+            }
 
             /*
             |--------------------------------------------------------------------------

@@ -205,6 +205,22 @@ Route::middleware('auth:customer')->group(function () {
         [CheckoutController::class, 'index']
     )->name('checkout.index');
 
+    // اعمال کد تخفیف
+    Route::post(
+        '/checkout/coupon',
+        [CheckoutController::class, 'applyCoupon']
+    )
+        ->middleware('throttle:10,1')
+        ->name('checkout.coupon.apply');
+
+    // حذف کد تخفیف
+    Route::delete(
+        '/checkout/coupon',
+        [CheckoutController::class, 'removeCoupon']
+    )
+        ->middleware('throttle:10,1')
+        ->name('checkout.coupon.remove');
+
     // اعتبارسنجی و بررسی اطلاعات
     Route::post(
         '/checkout',
@@ -236,4 +252,3 @@ Route::middleware('auth:customer')->group(function () {
         ->name('checkout.success');
 
 });
-

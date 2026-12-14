@@ -121,6 +121,87 @@
     font-size: 13px;
 }
 
+.review-success {
+    background: #eef7ef;
+    border: 1px solid #cfe5d1;
+    color: #285d31;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.review-coupon {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.review-coupon-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.review-coupon-form input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dedede;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.review-coupon-form input:focus {
+    outline: none;
+    border-color: #354638;
+    box-shadow: 0 0 0 2px rgb(53 70 56 / 10%);
+}
+
+.review-coupon-form button {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 7px;
+    background: #354638;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.review-coupon-applied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+    color: #285d31;
+    font-size: 12px;
+}
+
+.review-coupon-applied form {
+    margin: 0;
+}
+
+.review-coupon-applied button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #9c302a;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.review-coupon-applied button:hover {
+    text-decoration: underline;
+}
+
 .review-actions {
     display: grid;
     gap: 12px;
@@ -191,6 +272,18 @@
 
         </div>
 
+    @endif
+
+    @if(session('success'))
+        <div class="review-success" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('coupon_error'))
+        <div class="review-error" role="alert">
+            {{ session('coupon_error') }}
+        </div>
     @endif
 
     <div class="review-grid">
@@ -328,6 +421,58 @@
 
                 <h2>خلاصه مبلغ سفارش</h2>
 
+                <div class="review-coupon">
+
+                    <form
+                        action="{{ route('checkout.coupon.apply') }}"
+                        method="POST"
+                        class="review-coupon-form"
+                    >
+                        @csrf
+
+                        <input
+                            type="text"
+                            name="coupon_code"
+                            value="{{ old('coupon_code', $draft['coupon_code'] ?? '') }}"
+                            maxlength="60"
+                            dir="ltr"
+                            autocomplete="off"
+                            aria-label="کد تخفیف"
+                            placeholder="کد تخفیف"
+                        >
+
+                        <button type="submit">
+                            اعمال
+                        </button>
+                    </form>
+
+                    @if(
+                        !empty($draft['coupon_code'])
+                        && (int) ($draft['discount_total'] ?? 0) > 0
+                    )
+                        <div class="review-coupon-applied">
+                            <span>
+                                کد {{ $draft['coupon_code'] }} اعمال شد؛
+                                تخفیف:
+                                {{ number_format($draft['discount_total']) }} تومان
+                            </span>
+
+                            <form
+                                action="{{ route('checkout.coupon.remove') }}"
+                                method="POST"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit">
+                                    حذف
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+
+                </div>
+
                 <div class="review-row">
 
                     <span>جمع محصولات</span>
@@ -338,6 +483,24 @@
                     </strong>
 
                 </div>
+
+                @if(
+                    !empty($draft['coupon_code'])
+                    && (int) ($draft['discount_total'] ?? 0) > 0
+                )
+
+                    <div class="review-row">
+
+                        <span>تخفیف کد {{ $draft['coupon_code'] }}</span>
+
+                        <strong>
+                            − {{ number_format($draft['discount_total']) }}
+                            تومان
+                        </strong>
+
+                    </div>
+
+                @endif
 
                 <div class="review-row">
 
@@ -477,4 +640,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endpush
-

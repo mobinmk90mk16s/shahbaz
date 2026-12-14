@@ -1,4 +1,3 @@
-
 @extends('layouts.storefront')
 
 @section('title', 'تکمیل سفارش | شهباز')
@@ -127,6 +126,16 @@
 .checkout-alert ul {
     padding-right: 20px;
     margin: 8px 0 0;
+}
+
+.checkout-success-alert {
+    background: #eef7ef;
+    border: 1px solid #cfe5d1;
+    color: #285d31;
+    padding: 14px 18px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 13px;
 }
 
 .saved-address-select {
@@ -298,6 +307,9 @@
         $shippingMethods[$selectedShippingMethod]['cost'] ?? 0
     );
 
+    $couponCode = $couponCode ?? null;
+    $couponDiscount = (int) ($couponDiscount ?? 0);
+
 @endphp
 
 <main class="checkout-page">
@@ -336,10 +348,16 @@
 
     @if(session('success'))
 
-        <div class="checkout-alert">
+        <div class="checkout-success-alert" role="status">
             {{ session('success') }}
         </div>
 
+    @endif
+
+    @if(session('coupon_error'))
+        <div class="checkout-alert" role="alert">
+            {{ session('coupon_error') }}
+        </div>
     @endif
 
     <form
@@ -787,6 +805,21 @@
 
                     </div>
 
+                    @if(!empty($couponCode) && $couponDiscount > 0)
+
+                        <div class="checkout-price-row">
+
+                            <span>تخفیف کد {{ $couponCode }}</span>
+
+                            <strong>
+                                − {{ number_format($couponDiscount) }}
+                                تومان
+                            </strong>
+
+                        </div>
+
+                    @endif
+
                     <div class="checkout-price-row">
 
                         <span>هزینه ارسال</span>
@@ -805,7 +838,8 @@
                         <strong id="checkout-grand-total">
 
                             {{ number_format(
-                                $subtotal + $initialShippingCost
+                                max(0, $subtotal - $couponDiscount)
+                                + $initialShippingCost
                             ) }}
 
                             تومان
@@ -878,23 +912,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const fields = {
-
                 recipient_name: 'name',
-
                 mobile: 'mobile',
-
                 province: 'province',
-
                 city: 'city',
-
                 address_line: 'address',
-
                 plaque: 'plaque',
-
                 unit: 'unit',
-
                 postal_code: 'postal',
-
             };
 
             Object.entries(fields).forEach(function ([field, key]) {
@@ -902,16 +927,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 const input = document.getElementById(field);
 
                 if (input) {
-
-                    input.value =
-                        option.dataset[key] || '';
-
+                    input.value = option.dataset[key] || '';
                 }
-
             });
-
         });
-
     }
 
     /*
@@ -935,6 +954,7 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
     const subtotal = {{ (int) $subtotal }};
+    const couponDiscount = {{ (int) $couponDiscount }};
 
     function updateCheckoutTotal() {
 
@@ -951,19 +971,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const formatter = new Intl.NumberFormat('fa-IR');
 
         if (shippingCostElement) {
-
             shippingCostElement.textContent =
                 formatter.format(cost) + ' تومان';
-
         }
 
         if (grandTotalElement) {
-
             grandTotalElement.textContent =
-                formatter.format(subtotal + cost) + ' تومان';
-
+                formatter.format(
+                    Math.max(0, subtotal - couponDiscount) + cost
+                ) + ' تومان';
         }
-
     }
 
     shippingSelect?.addEventListener(
