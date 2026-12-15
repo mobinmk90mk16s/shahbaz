@@ -1,11 +1,21 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
+    @php
+        $defaultSeoTitle = \App\Models\StoreSetting::getValue(
+            'seo.title',
+            'شهباز | فروشگاه اینترنتی پوشاک'
+        );
+        $defaultSeoDescription = \App\Models\StoreSetting::getValue(
+            'seo.description',
+            'دنیای پوشاک شهباز؛ انتخابی برای هر سلیقه و هر سبک زندگی.'
+        );
+    @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <meta name="theme-color" content="#F7F8F3">
-    <meta name="description" content="@yield('description', 'دنیای پوشاک شهباز؛ انتخابی برای هر سلیقه و هر سبک زندگی.')">
+    <meta name="description" content="@yield('description', $defaultSeoDescription)">
     <meta name="robots" content="@yield('robots', 'index,follow')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -15,7 +25,7 @@
     <meta property="og:locale" content="fa_IR">
     <meta property="og:site_name" content="شهباز">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', 'شهباز | فروشگاه اینترنتی پوشاک')">
+    <meta property="og:title" content="@yield('title', $defaultSeoTitle)">
     <meta property="og:description" content="@yield('description', 'دنیای پوشاک شهباز؛ انتخابی برای هر سلیقه و هر سبک زندگی.')">
     <meta property="og:image" content="{{ asset('assets/images/shahbaz-hero-banner.png') }}">
 
@@ -487,8 +497,7 @@
         .section-heading-row {
             display: flex;
             align-items: end;
-            justify-content: space-between;
-            gap: 20px;
+            justify-content: space-between;            gap: 20px;
         }
 
         .section-heading-row h2 {
@@ -987,8 +996,7 @@
             right: 50%;
             bottom: 24px;
             display: flex;
-            width: min(90vw, 380px);
-            flex-direction: column;
+            width: min(90vw, 380px);            flex-direction: column;
             gap: 9px;
             transform: translateX(50%);
             pointer-events: none;

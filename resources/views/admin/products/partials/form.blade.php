@@ -1,4 +1,3 @@
-
 @php
     $editing = isset($product) && $product->exists;
 
@@ -564,7 +563,7 @@
                         name="low_stock_threshold"
                         type="number"
                         min="0"
-                        value="{{ old('low_stock_threshold', $inventory?->low_stock_threshold ?? 5) }}"
+                        value="{{ old('low_stock_threshold', $inventory?->low_stock_threshold ?? ($defaultLowStockThreshold ?? 5)) }}"
                     >
 
                     @error('low_stock_threshold')
@@ -848,4 +847,3 @@
 })();
 </script>
 @endpush
-

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Models\ProductImage;
 use App\Models\Admin;
 use App\Services\Inventory\InventoryService;
@@ -51,8 +52,8 @@ class ProductController extends Controller
         ]);
 
         $query = Product::query()
-    ->with(['category', 'inventory', 'images'])
-    ->withCount('images');
+            ->with(['category', 'inventory', 'images'])
+            ->withCount('images');
 
         if (! empty($filters['q'])) {
             $term = trim($filters['q']);
@@ -147,6 +148,10 @@ class ProductController extends Controller
     {
         return view('admin.products.create', [
             'categories' => $this->activeCategories(),
+            'defaultLowStockThreshold' => (int) StoreSetting::getValue(
+                'inventory.default_low_stock_threshold',
+                5
+            ),
         ]);
     }
 
@@ -202,7 +207,6 @@ class ProductController extends Controller
                     $galleryPaths
                 );
             });
-
         } catch (Throwable $exception) {
             $this->deleteManagedImages($storedPaths);
 
@@ -246,6 +250,10 @@ class ProductController extends Controller
         return view('admin.products.edit', [
             'product' => $product,
             'categories' => $this->activeCategories(),
+            'defaultLowStockThreshold' => (int) StoreSetting::getValue(
+                'inventory.default_low_stock_threshold',
+                5
+            ),
         ]);
     }
 
@@ -307,7 +315,6 @@ class ProductController extends Controller
                     $galleryPaths
                 );
             });
-
         } catch (Throwable $exception) {
             $this->deleteManagedImages($storedPaths);
 
@@ -581,11 +588,11 @@ class ProductController extends Controller
             return;
         }
 
-    $actor = $request->user('admin');
+        $actor = $request->user('admin');
 
-if (! ($actor instanceof Admin)) {
-    abort(401);
-}
+        if (! ($actor instanceof Admin)) {
+            abort(401);
+        }
 
         $quantity = (int) $request->input(
             'inventory_quantity',
@@ -594,7 +601,10 @@ if (! ($actor instanceof Admin)) {
 
         $threshold = (int) $request->input(
             'low_stock_threshold',
-            5
+            (int) StoreSetting::getValue(
+                'inventory.default_low_stock_threshold',
+                5
+            )
         );
 
         $allowBackorder = $request->boolean('allow_backorder');
@@ -639,5 +649,3 @@ if (! ($actor instanceof Admin)) {
         }
     }
 }
-
-

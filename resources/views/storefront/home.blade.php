@@ -80,6 +80,23 @@
     object-position: center 45%;
 }
 
+.home-hero-slide > picture {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.home-hero-slide > picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+}
+
 .home-hero-shade {
     position: absolute;
     inset: 0;
@@ -611,6 +628,10 @@
         object-position: center;
     }
 
+    .home-hero-slide > picture > img {
+        object-position: center;
+    }
+
     .home-hero-shade {
         background: linear-gradient(
             0deg,
@@ -846,10 +867,10 @@
 
 @section('content')
 @push('head')
-    @if ($categories->isNotEmpty())
+    @if ($heroSlides->isNotEmpty())
         <link rel="preload"
               as="image"
-              href="{{ asset($categories->first()->card_image_path ?: $categories->first()->image_path) }}"
+              href="{{ $heroSlides->first()['image'] }}"
               fetchpriority="high">
     @endif
 @endpush
@@ -861,43 +882,55 @@
              data-hero-slider
              role="region"
              aria-roledescription="اسلایدر"
-             aria-label="معرفی کالکشن‌های شهباز">
+             aria-label="معرفی کالکشن‌ها و پیشنهادهای شهباز">
 
         <div class="home-hero-stage">
-            @foreach ($categories as $index => $category)
+            @foreach ($heroSlides as $index => $slide)
                 <article class="home-hero-slide {{ $index === 0 ? 'is-active' : '' }}"
                          data-hero-slide
                          aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
 
-                    <img src="{{ asset($category->card_image_path ?: $category->image_path) }}"
-                         alt="{{ $category->name }}"
-                         width="1672"
-                         height="941"
-                         decoding="async"
-                         @if($index === 0) fetchpriority="high" @else loading="lazy" @endif>
+                    <picture>
+                        @if (! empty($slide['mobile_image']))
+                            <source
+                                media="(max-width: 680px)"
+                                srcset="{{ $slide['mobile_image'] }}"
+                            >
+                        @endif
+
+                        <img src="{{ $slide['image'] }}"
+                             alt="{{ $slide['image_alt'] }}"
+                             width="1672"
+                             height="941"
+                             decoding="async"
+                             @if ($index === 0) fetchpriority="high" @else loading="lazy" @endif>
+                    </picture>
 
                     <div class="home-hero-shade" aria-hidden="true"></div>
 
                     <div class="home-hero-copy">
                         <span class="home-hero-eyebrow">
-                            کالکشن شهباز · {{ str_pad((string)($index + 1), 2, '0', STR_PAD_LEFT) }}
+                            {{ $slide['eyebrow'] ?: 'SHAHBAZ · '.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}
                         </span>
 
-                        <h2>{{ $category->name }}</h2>
+                        <h2>{{ $slide['title'] }}</h2>
 
-                        <p>{{ $category->description }}</p>
+                        @if (! empty($slide['description']))
+                            <p>{{ $slide['description'] }}</p>
+                        @endif
 
-                        <a class="home-hero-cta"
-                           href="{{ route('storefront.categories.'.$category->slug) }}">
-                            مشاهده کالکشن
-                            <x-icon name="arrow" />
-                        </a>
+                        @if (! empty($slide['button_text']) && ! empty($slide['button_url']))
+                            <a class="home-hero-cta" href="{{ $slide['button_url'] }}">
+                                {{ $slide['button_text'] }}
+                                <x-icon name="arrow" />
+                            </a>
+                        @endif
                     </div>
                 </article>
             @endforeach
         </div>
 
-        @if($categories->count() > 1)
+        @if ($heroSlides->count() > 1)
             <div class="home-hero-controls">
 
                 <button class="home-hero-arrow home-hero-prev"
@@ -908,7 +941,7 @@
                 </button>
 
                 <div class="home-hero-dots">
-                    @foreach($categories as $index => $category)
+                    @foreach ($heroSlides as $index => $slide)
                         <button type="button"
                                 data-hero-dot="{{ $index }}"
                                 class="{{ $index === 0 ? 'is-active' : '' }}"

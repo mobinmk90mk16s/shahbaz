@@ -10,6 +10,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderReturn;
 use App\Models\Product;
+use App\Models\Shipment;
+use App\Models\StoreSetting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -28,7 +30,6 @@ class ReturnService
         int $quantity,
         string $reason
     ): OrderReturn {
-
         abort_unless($customer->is_active, 403);
 
         return DB::transaction(function () use (
@@ -37,7 +38,6 @@ class ReturnService
             $quantity,
             $reason
         ) {
-
             $item = OrderItem::query()
                 ->whereKey($itemId)
                 ->whereHas('order', function ($query) use ($customer) {
@@ -64,6 +64,35 @@ class ReturnService
                 $this->rejectValidation(
                     'order',
                     'فقط سفارش‌های تحویل‌شده قابل مرجوعی هستند.'
+                );
+            }
+
+            $shipment = Shipment::query()
+                ->where('order_id', $order->id)
+                ->where('status', 'delivered')
+                ->whereNotNull('delivered_at')
+                ->orderByDesc('delivered_at')
+                ->first();
+
+            $returnWindowHours = max(
+                1,
+                (int) StoreSetting::getValue(
+                    'returns.window_hours',
+                    48
+                )
+            );
+
+            if (
+                ! $shipment
+                || now()->greaterThan(
+                    $shipment->delivered_at
+                        ->copy()
+                        ->addHours($returnWindowHours)
+                )
+            ) {
+                $this->rejectValidation(
+                    'order',
+                    "مهلت ثبت درخواست مرجوعی تا {$returnWindowHours} ساعت پس از تحویل سفارش است."
                 );
             }
 
@@ -116,7 +145,6 @@ class ReturnService
                 'reason' => $reason,
                 'status' => 'pending',
             ]);
-
         }, 3);
     }
 
@@ -131,7 +159,6 @@ class ReturnService
         OrderReturn $orderReturn,
         ?string $message = null
     ): OrderReturn {
-
         $this->authorizeAdmin($admin);
 
         return DB::transaction(function () use (
@@ -139,23 +166,19 @@ class ReturnService
             $orderReturn,
             $message
         ) {
-
             $orderReturn = $this->lockReturn($orderReturn);
 
             $this->ensureStatus($orderReturn, 'pending');
 
             $orderReturn->update([
                 'status' => 'approved',
-
                 'customer_message' => $message
                     ?: 'درخواست مرجوعی شما تأیید شد. برای تحویل کالا با فروشگاه هماهنگ کنید.',
-
                 'reviewed_by' => $admin->id,
                 'reviewed_at' => now(),
             ]);
 
             return $orderReturn->refresh();
-
         }, 3);
     }
 
@@ -170,7 +193,6 @@ class ReturnService
         OrderReturn $orderReturn,
         string $message
     ): OrderReturn {
-
         $this->authorizeAdmin($admin);
 
         return DB::transaction(function () use (
@@ -178,7 +200,6 @@ class ReturnService
             $orderReturn,
             $message
         ) {
-
             $orderReturn = $this->lockReturn($orderReturn);
 
             $this->ensureStatus($orderReturn, 'pending');
@@ -203,7 +224,6 @@ class ReturnService
             ]);
 
             return $orderReturn->refresh();
-
         }, 3);
     }
 
@@ -220,7 +240,6 @@ class ReturnService
         ?string $inspectionNote = null,
         ?string $customerMessage = null
     ): OrderReturn {
-
         $this->authorizeAdmin($admin);
 
         return DB::transaction(function () use (
@@ -230,7 +249,6 @@ class ReturnService
             $inspectionNote,
             $customerMessage
         ) {
-
             $orderReturn = $this->lockReturn($orderReturn);
 
             $this->ensureStatus($orderReturn, 'approved');
@@ -246,7 +264,6 @@ class ReturnService
             }
 
             if ($restockQuantity < $orderReturn->quantity) {
-
                 if (blank($inspectionNote)) {
                     $this->rejectValidation(
                         'inspection_note',
@@ -268,7 +285,6 @@ class ReturnService
             */
 
             if ($restockQuantity > 0) {
-
                 if (! $item->product_id) {
                     $this->rejectValidation(
                         'product',
@@ -350,15 +366,10 @@ class ReturnService
                     'admin_id' => $admin->id,
                     'user_id' => null,
                     'order_id' => $orderReturn->order_id,
-
                     'type' => 'return',
-
                     'quantity_delta' => $restockQuantity,
-
                     'quantity_after' => $inventory->quantity,
-
                     'reference' => $orderReturn->return_number,
-
                     'note' => sprintf(
                         'بازگشت %d عدد کالا به انبار بابت مرجوعی %s',
                         $restockQuantity,
@@ -375,21 +386,15 @@ class ReturnService
 
             $orderReturn->update([
                 'status' => 'received',
-
                 'restocked_quantity' => $restockQuantity,
-
                 'inspection_note' => $inspectionNote,
-
                 'customer_message' => $customerMessage
                     ?: 'کالای مرجوعی شما دریافت و بررسی شد.',
-
                 'received_by' => $admin->id,
-
                 'received_at' => now(),
             ]);
 
             return $orderReturn->refresh();
-
         }, 3);
     }
 
@@ -403,14 +408,12 @@ class ReturnService
         Customer $customer,
         OrderReturn $orderReturn
     ): OrderReturn {
-
         abort_unless($customer->is_active, 403);
 
         return DB::transaction(function () use (
             $customer,
             $orderReturn
         ) {
-
             abort_unless(
                 (int) $orderReturn->customer_id === (int) $customer->id,
                 404
@@ -432,7 +435,6 @@ class ReturnService
             ]);
 
             return $orderReturn->refresh();
-
         }, 3);
     }
 
@@ -445,7 +447,6 @@ class ReturnService
     private function lockReturn(
         OrderReturn $orderReturn
     ): OrderReturn {
-
         Order::query()
             ->whereKey($orderReturn->order_id)
             ->lockForUpdate()
@@ -484,7 +485,6 @@ class ReturnService
         OrderReturn $orderReturn,
         string $expectedStatus
     ): void {
-
         if ($orderReturn->status !== $expectedStatus) {
             $this->rejectValidation(
                 'status',
@@ -503,7 +503,6 @@ class ReturnService
         string $field,
         string $message
     ): never {
-
         throw ValidationException::withMessages([
             $field => $message,
         ]);

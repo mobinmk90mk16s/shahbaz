@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Services\Wishlist\WishlistService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -21,11 +23,44 @@ class StorefrontController extends Controller
 
     public function home(): View
     {
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        $heroSlides = Banner::query()
+            ->visible()
+            ->get()
+            ->map(fn (Banner $banner) => [
+                'eyebrow' => $banner->eyebrow,
+                'title' => $banner->title,
+                'description' => $banner->description,
+                'image' => asset('storage/'.$banner->image_path),
+                'mobile_image' => $banner->mobile_image_path
+                    ? asset('storage/'.$banner->mobile_image_path)
+                    : null,
+                'image_alt' => $banner->image_alt ?: $banner->title,
+                'button_text' => $banner->button_text,
+                'button_url' => $banner->button_url,
+            ]);
+
+        // تا وقتی اسلایدی از پنل ثبت نشده، اسلایدر فعلی دسته‌بندی‌ها نمایش داده می‌شود.
+        if ($heroSlides->isEmpty()) {
+            $heroSlides = $categories->map(fn (Category $category, int $index) => [
+                'eyebrow' => 'کالکشن شهباز · '.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+                'title' => $category->name,
+                'description' => $category->description,
+                'image' => asset($category->card_image_path ?: $category->image_path),
+                'mobile_image' => null,
+                'image_alt' => $category->name,
+                'button_text' => 'مشاهده کالکشن',
+                'button_url' => route('storefront.categories.'.$category->slug),
+            ]);
+        }
+
         return view('storefront.home', [
-            'categories' => Category::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->get(),
+            'categories' => $categories,
+            'heroSlides' => $heroSlides,
 
             'featuredProducts' => Product::query()
                 ->active()
@@ -138,7 +173,7 @@ class StorefrontController extends Controller
 
         return view('storefront.category', [
             'category' => $category,
-            'products' => $query->paginate(12)->withQueryString(),
+            'products' => $query->paginate($this->catalogPerPage())->withQueryString(),
             'sort' => $sort,
             'selectedFilterCount' => $selectedFilterCount,
 
@@ -235,7 +270,7 @@ class StorefrontController extends Controller
         };
 
         return view('storefront.search', [
-            'products' => $query->paginate(12)->withQueryString(),
+            'products' => $query->paginate($this->catalogPerPage())->withQueryString(),
             'term' => $term,
             'saleOnly' => ($validated['sale'] ?? null) === '1',
             'remainingOnly' => ($validated['remaining'] ?? null) === '1',
@@ -293,5 +328,12 @@ class StorefrontController extends Controller
                 'url' => route('storefront.products.show', $product->slug),
             ])->values(),
         ]);
+    }
+
+    private function catalogPerPage(): int
+    {
+        $perPage = (int) StoreSetting::getValue('catalog.per_page', 12);
+
+        return in_array($perPage, [8, 12, 16, 24], true) ? $perPage : 12;
     }
 }

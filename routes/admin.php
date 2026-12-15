@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminManagementController;
+use App\Http\Controllers\Admin\AdminPermissionController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -60,6 +62,18 @@ Route::prefix('admin')
             ])->name('admins.status')
                 ->middleware('permission:admins.manage');
 
+            Route::get('/admins/{admin}/permissions', [
+                AdminPermissionController::class,
+                'edit',
+            ])->name('admins.permissions.edit')
+                ->middleware('permission:admins.manage');
+
+            Route::put('/admins/{admin}/permissions', [
+                AdminPermissionController::class,
+                'update',
+            ])->name('admins.permissions.update')
+                ->middleware('permission:admins.manage');
+
             Route::get('/customers', [CustomerController::class, 'index'])
                 ->name('customers.index')
                 ->middleware('permission:users.manage');
@@ -102,8 +116,10 @@ Route::prefix('admin')
                 ->name('returns.index')
                 ->middleware('permission:returns.manage');
 
-            Route::get('/returns/{orderReturn}', [AdminReturnController::class, 'show'])
-                ->whereNumber('orderReturn')
+            Route::get('/returns/{orderReturn}', [
+                AdminReturnController::class,
+                'show',
+            ])->whereNumber('orderReturn')
                 ->name('returns.show')
                 ->middleware('permission:returns.manage');
 
@@ -183,6 +199,16 @@ Route::prefix('admin')
                 'move',
             ])->name('products.gallery.move')
                 ->middleware('permission:catalog.manage');
+
+            Route::resource('banners', BannerController::class)
+                ->except(['show'])
+                ->middleware('permission:banners.manage');
+
+            Route::patch('/banners/{banner}/status', [
+                BannerController::class,
+                'toggleStatus',
+            ])->name('banners.status')
+                ->middleware('permission:banners.manage');
 
             Route::get('/inventory', [InventoryController::class, 'index'])
                 ->name('inventory.index')

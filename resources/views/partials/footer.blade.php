@@ -105,6 +105,10 @@
     margin-top: 8px;
 }
 
+.contact-section p.contact-link {
+    margin: 8px 0 0;
+}
+
 /* Trust badges */
 
 .trust-badges {
@@ -324,6 +328,21 @@
 </style>
 @endonce
 
+@php
+    $storePhone = (string) \App\Models\StoreSetting::getValue(
+        'store.phone',
+        '+98 912 854 3630'
+    );
+
+    $storePhoneLink = preg_replace('/[^0-9+]/', '', $storePhone)
+        ?: '+989128543630';
+
+    $storeAddress = (string) \App\Models\StoreSetting::getValue(
+        'store.address',
+        'قم، بلوار شهید مفتح، مفتح ۱، محلهٔ بکایی'
+    );
+@endphp
+
 <footer class="site-footer" id="site-footer">
 
     <div class="footer-main">
@@ -345,14 +364,13 @@
                 <h2 class="section-title">اطلاعات تماس</h2>
 
                 <a class="contact-link"
-                   href="mailto:info@shahbaz.com">
-                    info@shahbaz.com
+                   href="tel:{{ $storePhoneLink }}">
+                    {{ $storePhone }}
                 </a>
 
-                <a class="contact-link"
-                   href="tel:02112345678">
-                    021-12345678
-                </a>
+                <p class="contact-link">
+                    {{ $storeAddress }}
+                </p>
             </section>
 
             <section class="footer-section about-section">
@@ -366,14 +384,44 @@
                     </li>
 
                     <li>
-                        <a href="mailto:info@shahbaz.com">
+                        <a href="tel:{{ $storePhoneLink }}">
                             تماس با ما
                         </a>
                     </li>
 
                     <li>
-                        <a href="mailto:info@shahbaz.com?subject=Cooperation">
+                        <a href="tel:{{ $storePhoneLink }}">
                             همکاری با ما
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('storefront.info', ['slug' => 'shipping']) }}">
+                            راهنمای ارسال
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('storefront.info', ['slug' => 'returns']) }}">
+                            شرایط مرجوعی
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('storefront.info', ['slug' => 'privacy']) }}">
+                            حریم خصوصی
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('storefront.info', ['slug' => 'terms']) }}">
+                            قوانین استفاده
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('storefront.info', ['slug' => 'faq']) }}">
+                            پرسش‌های متداول
                         </a>
                     </li>
                 </ul>

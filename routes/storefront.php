@@ -20,6 +20,24 @@ Route::get(
     [StorefrontController::class, 'home']
 )->name('storefront.home');
 
+Route::get('/info/{slug}', function (string $slug) {
+    $page = config('storefront_pages.pages.'.$slug);
+
+    abort_unless(is_array($page), 404);
+
+    return view('storefront.info-page', [
+        'page' => $page,
+    ]);
+})
+    ->whereIn('slug', [
+        'shipping',
+        'returns',
+        'privacy',
+        'terms',
+        'faq',
+    ])
+    ->name('storefront.info');
+    
 /*
 |--------------------------------------------------------------------------
 | دسته‌بندی محصولات
@@ -27,7 +45,6 @@ Route::get(
 */
 
 foreach (['men', 'women', 'kids', 'bags-shoes'] as $categorySlug) {
-
     Route::get(
         '/' . $categorySlug,
         [StorefrontController::class, 'category']
@@ -155,13 +172,50 @@ Route::post(
     ->middleware('throttle:10,1')
     ->name('account.guest-profile');
 
-Route::middleware('auth')->group(function () {
-
+Route::middleware('auth')->group(function (): void {
     Route::put(
         '/account/profile',
         [AccountController::class, 'update']
     )->name('account.profile.update');
+});
 
+/*
+|--------------------------------------------------------------------------
+| آدرس‌های مشتری
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:customer')->group(function (): void {
+    Route::post(
+        '/account/addresses',
+        [AccountController::class, 'storeAddress']
+    )
+        ->middleware('throttle:10,1')
+        ->name('account.addresses.store');
+
+    Route::put(
+        '/account/addresses/{address}',
+        [AccountController::class, 'updateAddress']
+    )
+        ->whereNumber('address')
+        ->middleware('throttle:10,1')
+        ->name('account.addresses.update');
+
+    Route::patch(
+        '/account/addresses/{address}/default',
+        [AccountController::class, 'setDefaultAddress']
+    )
+        ->whereNumber('address')
+        ->middleware('throttle:10,1')
+        ->name('account.addresses.default');
+
+    Route::delete(
+        '/account/addresses/{address}',
+        [AccountController::class, 'destroyAddress']
+    )
+        ->whereNumber('address')
+        ->middleware('throttle:10,1')
+        ->name('account.addresses.destroy');
 });
 
 /*
@@ -170,9 +224,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth:customer')->group(function () {
-
-    // ثبت درخواست مرجوعی
+Route::middleware('auth:customer')->group(function (): void {
     Route::post(
         '/account/returns',
         [ReturnController::class, 'store']
@@ -180,7 +232,6 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:5,1')
         ->name('account.returns.store');
 
-    // لغو درخواست مرجوعی
     Route::post(
         '/account/returns/{orderReturn}/cancel',
         [ReturnController::class, 'cancel']
@@ -188,7 +239,6 @@ Route::middleware('auth:customer')->group(function () {
         ->whereNumber('orderReturn')
         ->middleware('throttle:5,1')
         ->name('account.returns.cancel');
-
 });
 
 /*
@@ -197,15 +247,12 @@ Route::middleware('auth:customer')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth:customer')->group(function () {
-
-    // نمایش Checkout
+Route::middleware('auth:customer')->group(function (): void {
     Route::get(
         '/checkout',
         [CheckoutController::class, 'index']
     )->name('checkout.index');
 
-    // اعمال کد تخفیف
     Route::post(
         '/checkout/coupon',
         [CheckoutController::class, 'applyCoupon']
@@ -213,7 +260,6 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.coupon.apply');
 
-    // حذف کد تخفیف
     Route::delete(
         '/checkout/coupon',
         [CheckoutController::class, 'removeCoupon']
@@ -221,7 +267,6 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.coupon.remove');
 
-    // اعتبارسنجی و بررسی اطلاعات
     Route::post(
         '/checkout',
         [CheckoutController::class, 'store']
@@ -229,13 +274,11 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.store');
 
-    // صفحه بررسی نهایی
     Route::get(
         '/checkout/review',
         [CheckoutController::class, 'review']
     )->name('checkout.review');
 
-    // ثبت نهایی سفارش
     Route::post(
         '/checkout/place',
         [CheckoutController::class, 'place']
@@ -243,12 +286,10 @@ Route::middleware('auth:customer')->group(function () {
         ->middleware('throttle:10,1')
         ->name('checkout.place');
 
-    // رسید سفارش
     Route::get(
         '/checkout/success/{orderNumber}',
         [CheckoutController::class, 'success']
     )
         ->where('orderNumber', '[A-Za-z0-9-]+')
         ->name('checkout.success');
-
 });

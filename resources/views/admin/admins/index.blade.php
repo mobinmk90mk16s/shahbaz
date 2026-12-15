@@ -837,12 +837,20 @@
                         </form>
 
                         @if ($admin->isCustomAdmin())
-                            <div class="am-admin-permissions">
-                                <strong>دسترسی‌های این ادمین:</strong>
-                                {{ $admin->permissions->pluck('name')->join('، ') ?: 'دسترسی‌ای انتخاب نشده است.' }}
-                            </div>
-                        @endif
+    <div class="am-admin-permissions">
+        <strong>دسترسی‌های این ادمین:</strong>
+        {{ $admin->permissions->pluck('name')->join('، ') ?: 'دسترسی‌ای انتخاب نشده است.' }}
 
+        <div style="margin-top:10px">
+            <a
+                href="{{ route('admin.admins.permissions.edit', $admin) }}"
+                class="am-button am-button-secondary"
+            >
+                ویرایش دسترسی‌ها
+            </a>
+        </div>
+    </div>
+@endif
                         <form method="POST" action="{{ route('admin.admins.status', $admin) }}"
                               style="margin-top:12px">
                             @csrf

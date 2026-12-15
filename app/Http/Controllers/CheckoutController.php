@@ -50,6 +50,10 @@ class CheckoutController extends Controller
 
         $cart->loadMissing('items.product.category');
 
+        $itemCount = (int) $cart->items->sum(
+            fn ($item) => (int) $item->quantity
+        );
+
         $productIds = $cart->items
             ->pluck('product_id')
             ->unique();
@@ -133,7 +137,9 @@ class CheckoutController extends Controller
         $shipping['save_address'] =
             (bool) ($draft['save_address'] ?? false);
 
-        $shippingMethods = $this->shippingService->availableMethods();
+        $shippingMethods = $this->shippingService->availableMethods(
+            $itemCount
+        );
 
         return view('storefront.checkout', [
             'cart' => $cart,
@@ -243,8 +249,13 @@ class CheckoutController extends Controller
 
         $data = $request->validated();
 
+        $itemCount = (int) $cart->items->sum(
+            fn ($item) => (int) $item->quantity
+        );
+
         $quote = $this->shippingService->quote(
-            $data['shipping_method']
+            $data['shipping_method'],
+            $itemCount
         );
 
         $productIds = $cart->items
@@ -337,6 +348,7 @@ class CheckoutController extends Controller
 
             'shipping_method' => $quote['code'],
             'shipping_label' => $quote['label'],
+            'item_count' => $itemCount,
             'shipping_total' => $quote['cost'],
             'subtotal' => $subtotal,
             'coupon_code' => $couponCode,
@@ -508,8 +520,16 @@ class CheckoutController extends Controller
         }
 
         try {
+            $itemCount = (int) (
+                $draft['item_count']
+                ?? array_sum(
+                    array_column($draft['lines'] ?? [], 'quantity')
+                )
+            );
+
             $quote = $this->shippingService->quote(
-                $draft['shipping_method']
+                $draft['shipping_method'],
+                $itemCount
             );
 
             if ((int) $quote['cost'] !== (int) $draft['shipping_total']) {

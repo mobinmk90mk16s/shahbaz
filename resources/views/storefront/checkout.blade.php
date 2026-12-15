@@ -706,8 +706,9 @@
                         </select>
 
                         <p class="checkout-shipping-help">
-                            هزینه ارسال براساس روش انتخابی محاسبه می‌شود.
-                        </p>
+    هزینه ارسال برای محصول اول ۱۴۰٬۰۰۰ تومان است و برای هر محصول اضافه،
+    ۲۰٬۰۰۰ تومان به آن افزوده می‌شود.
+</p>
 
                         @error('shipping_method')
                             <span class="checkout-error">

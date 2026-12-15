@@ -68,6 +68,13 @@
                 <span>％</span> تخفیف‌ها
             </a>
         @endif
+
+        @if ($sidebarAdmin?->hasPermission('banners.manage'))
+            <a href="{{ route('admin.banners.index') }}"
+               class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">
+                <span>▣</span> اسلایدر سایت
+            </a>
+        @endif
     </nav>
 
     @if ($sidebarAdmin?->hasPermission('admins.manage'))

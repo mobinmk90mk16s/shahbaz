@@ -2,65 +2,69 @@
 
 namespace App\Services\Shipping;
 
+use App\Models\StoreSetting;
 use Illuminate\Validation\ValidationException;
 
 class ShippingService
 {
-    /*
-    |--------------------------------------------------------------------------
-    | دریافت روش‌های ارسال فعال
-    |--------------------------------------------------------------------------
-    */
-
-    public function availableMethods(): array
+    public function availableMethods(int $itemCount = 1): array
     {
+        $itemCount = max(1, $itemCount);
         $methods = config('shipping.methods', []);
-
         $available = [];
 
         foreach ($methods as $code => $method) {
-
-            if (! ($method['enabled'] ?? false)) {
-                continue;
-            }
-
-            $cost = $this->validateCost(
-                $method['cost'] ?? null
+            $enabled = StoreSetting::getValue(
+                "shipping.{$code}.enabled",
+                $method['enabled'] ?? false
             );
 
-            if ($cost === null) {
+            if (! filter_var($enabled, FILTER_VALIDATE_BOOLEAN)) {
                 continue;
             }
 
+            $baseCost = $this->validateCost(
+                StoreSetting::getValue(
+                    "shipping.{$code}.base_cost",
+                    $method['cost'] ?? null
+                )
+            );
+
+            $additionalItemCost = $this->validateCost(
+                StoreSetting::getValue(
+                    "shipping.{$code}.additional_item_cost",
+                    $method['additional_item_cost'] ?? 0
+                )
+            );
+
+            if ($baseCost === null || $additionalItemCost === null) {
+                continue;
+            }
+
+            $cost = $baseCost
+                + (($itemCount - 1) * $additionalItemCost);
+
             $available[$code] = [
-
                 'code' => $code,
-
                 'label' => $method['label'],
-
-                'description' =>
-                    $method['description'] ?? null,
-
+                'description' => $method['description'] ?? null,
+                'base_cost' => $baseCost,
+                'additional_item_cost' => $additionalItemCost,
+                'item_count' => $itemCount,
                 'cost' => $cost,
-
             ];
         }
 
         return $available;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | دریافت اطلاعات یک روش ارسال معتبر
-    |--------------------------------------------------------------------------
-    */
-
-    public function quote(string $methodCode): array
-    {
-        $methods = $this->availableMethods();
+    public function quote(
+        string $methodCode,
+        int $itemCount = 1
+    ): array {
+        $methods = $this->availableMethods($itemCount);
 
         if (! isset($methods[$methodCode])) {
-
             throw ValidationException::withMessages([
                 'shipping_method' =>
                     'روش ارسال انتخاب‌شده معتبر یا فعال نیست.',
@@ -70,22 +74,12 @@ class ShippingService
         return $methods[$methodCode];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | محاسبه هزینه ارسال
-    |--------------------------------------------------------------------------
-    */
-
-    public function calculate(string $methodCode): int
-    {
-        return $this->quote($methodCode)['cost'];
+    public function calculate(
+        string $methodCode,
+        int $itemCount = 1
+    ): int {
+        return $this->quote($methodCode, $itemCount)['cost'];
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | اعتبارسنجی هزینه ارسال
-    |--------------------------------------------------------------------------
-    */
 
     private function validateCost(mixed $value): ?int
     {
