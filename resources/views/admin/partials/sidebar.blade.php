@@ -76,6 +76,12 @@
             </a>
         @endif
     </nav>
+@if ($sidebarAdmin?->hasPermission('settings.manage'))
+    <a href="{{ route('admin.settings.index') }}"
+       class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+        <span>⚙</span> تنظیمات
+    </a>
+@endif
 
     @if ($sidebarAdmin?->hasPermission('admins.manage'))
         <small class="nav-caption">مدیریت</small>
@@ -87,6 +93,7 @@
         </nav>
     @endif
 
+    
     <div class="side-bottom">
         <div class="support">
             <b>✳ راهنمای شهباز</b>

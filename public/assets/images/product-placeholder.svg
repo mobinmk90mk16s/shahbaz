@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="800" height="1000"
+     viewBox="0 0 800 1000">
+
+    <rect width="800" height="1000" fill="#F0F1EA"/>
+
+    <g fill="none" stroke="#85927C"
+       stroke-width="8" stroke-linecap="round"
+       stroke-linejoin="round">
+
+        <rect x="290" y="350"
+              width="220" height="180" rx="18"/>
+
+        <circle cx="350" cy="405" r="20"/>
+
+        <path d="M290 495 L365 440 L420 480 L470 425 L510 470"/>
+
+    </g>
+
+    <text x="400" y="610"
+          text-anchor="middle"
+          font-family="Arial"
+          font-size="32"
+          letter-spacing="8"
+          fill="#354638">SHAHBAZ</text>
+
+</svg>

@@ -11,6 +11,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'product_variant_id',
         'product_name',
         'product_slug',
         'sku',
@@ -28,6 +29,7 @@ class OrderItem extends Model
     protected function casts(): array
     {
         return [
+            'product_variant_id' => 'integer',
             'options' => 'array',
             'unit_price' => 'integer',
             'quantity' => 'integer',
@@ -48,7 +50,18 @@ class OrderItem extends Model
     }
 
     /**
-     * درخواست‌های مرجوعی ثبت‌شده برای این قلم سفارش
+     * ترکیب رنگ و سایز ثبت‌شده در سفارش
+     */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(
+            ProductVariant::class,
+            'product_variant_id'
+        );
+    }
+
+    /**
+     * درخواست‌های مرجوعی این قلم سفارش
      */
     public function returnRequests(): HasMany
     {
@@ -58,4 +71,3 @@ class OrderItem extends Model
         );
     }
 }
-

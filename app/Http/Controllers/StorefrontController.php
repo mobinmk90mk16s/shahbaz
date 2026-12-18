@@ -193,35 +193,37 @@ class StorefrontController extends Controller
         ]);
     }
 
+    
     public function product(string $slug): View
-    {
-        $product = Product::query()
-            ->active()
-            ->with('category')
-            ->where('slug', $slug)
-            ->firstOrFail();
+{
+    $product = Product::query()
+        ->active()
+        ->with([
+            'category',
+            'images',
+        ])
+        ->where('slug', $slug)
+        ->firstOrFail();
 
-        // انتخاب ۸ محصول مشابه، با اولویت دسته فعلی
-        // محصولی که کاربر در حال مشاهده آن است حذف می‌شود.
-        $relatedProducts = Product::query()
-            ->active()
-            ->with('category')
-            ->where('id', '!=', $product->id)
-            ->orderByRaw(
-                'CASE WHEN category_id = ? THEN 0 ELSE 1 END',
-                [$product->category_id]
-            )
-            ->orderByDesc('is_featured')
-            ->orderBy('sort_order')
-            ->limit(8)
-            ->get();
+    $relatedProducts = Product::query()
+        ->active()
+        ->with('category')
+        ->where('id', '!=', $product->id)
+        ->orderByRaw(
+            'CASE WHEN category_id = ? THEN 0 ELSE 1 END',
+            [$product->category_id]
+        )
+        ->orderByDesc('is_featured')
+        ->orderBy('sort_order')
+        ->limit(8)
+        ->get();
 
-        return view('storefront.product', [
-            'product' => $product,
-            'relatedProducts' => $relatedProducts,
-            'savedProductIds' => $this->savedProductIds(),
-        ]);
-    }
+    return view('storefront.product', [
+        'product' => $product,
+        'relatedProducts' => $relatedProducts,
+        'savedProductIds' => $this->savedProductIds(),
+    ]);
+}
 
     public function search(Request $request): View
     {
@@ -324,7 +326,7 @@ class StorefrontController extends Controller
                 'name' => $product->name,
                 'category' => $product->category->name,
                 'price' => $product->price,
-                'image' => asset($product->image_path),
+                'image' => $product->image_url,
                 'url' => route('storefront.products.show', $product->slug),
             ])->values(),
         ]);

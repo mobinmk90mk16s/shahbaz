@@ -9,6 +9,7 @@ class InventoryMovement extends Model
 {
     protected $fillable = [
         'product_id',
+        'product_variant_id',
         'admin_id',
         'user_id',
         'order_id',
@@ -22,6 +23,7 @@ class InventoryMovement extends Model
     protected function casts(): array
     {
         return [
+            'product_variant_id' => 'integer',
             'quantity_delta' => 'integer',
             'quantity_after' => 'integer',
         ];
@@ -32,13 +34,24 @@ class InventoryMovement extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * ترکیب مرتبط با گردش موجودی
+     */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(
+            ProductVariant::class,
+            'product_variant_id'
+        );
+    }
+
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class);
     }
 
     /**
-     * رابطهٔ قدیمی برای خواندن گردش‌هایی که هنوز به users متصل‌اند.
+     * ارتباط قدیمی با جدول کاربران
      */
     public function user(): BelongsTo
     {

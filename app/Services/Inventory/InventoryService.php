@@ -14,12 +14,9 @@ use LogicException;
 
 class InventoryService
 {
-    /*
-    |--------------------------------------------------------------------------
-    | ثبت موجودی اولیه محصول
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * ثبت موجودی اولیه محصول
+     */
     public function initialize(
         Product $product,
         int $quantity,
@@ -31,7 +28,8 @@ class InventoryService
 
         if ($quantity < 0 || $lowStockThreshold < 0) {
             throw ValidationException::withMessages([
-                'inventory_quantity' => 'مقادیر موجودی معتبر نیستند.',
+                'inventory_quantity' =>
+                    'مقادیر موجودی معتبر نیستند.',
             ]);
         }
 
@@ -43,7 +41,6 @@ class InventoryService
             $actor,
             $note
         ) {
-
             $inventory = Inventory::query()
                 ->where('product_id', $product->id)
                 ->lockForUpdate()
@@ -79,12 +76,9 @@ class InventoryService
         });
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | اصلاح موجودی نهایی محصول
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * اصلاح موجودی نهایی محصول
+     */
     public function adjust(
         Product $product,
         int $targetQuantity,
@@ -109,14 +103,12 @@ class InventoryService
             $actor,
             $note
         ) {
-
             $inventory = Inventory::query()
                 ->where('product_id', $product->id)
                 ->lockForUpdate()
                 ->first();
 
             if (! $inventory) {
-
                 $inventory = Inventory::create([
                     'product_id' => $product->id,
                     'quantity' => $targetQuantity,
@@ -151,19 +143,19 @@ class InventoryService
             }
 
             $oldQuantity = (int) $inventory->quantity;
-
             $delta = $targetQuantity - $oldQuantity;
 
             $inventory->quantity = $targetQuantity;
 
-            $inventory->low_stock_threshold = $lowStockThreshold;
+            $inventory->low_stock_threshold =
+                $lowStockThreshold;
 
-            $inventory->allow_backorder = $allowBackorder;
+            $inventory->allow_backorder =
+                $allowBackorder;
 
             $inventory->save();
 
             if ($delta !== 0) {
-
                 $this->recordMovement(
                     $product,
                     $actor,
@@ -179,12 +171,9 @@ class InventoryService
         });
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | ورود کالا به انبار
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * ورود کالا به انبار
+     */
     public function receive(
         Product $product,
         int $quantity,
@@ -208,12 +197,9 @@ class InventoryService
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | خروج دستی کالا از انبار
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * خروج دستی کالا از انبار
+     */
     public function issue(
         Product $product,
         int $quantity,
@@ -237,22 +223,16 @@ class InventoryService
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | رزرو موجودی برای سفارش مشتری
-    |--------------------------------------------------------------------------
-    |
-    | خروجی این متد تعداد واقعی رزروشده است. اگر پیش‌سفارش فعال باشد،
-    | ممکن است این مقدار از تعداد درخواستی کمتر باشد.
-    */
-
+    /**
+     * رزرو موجودی برای سفارش مشتری
+     */
     public function reserveForOrder(
         Product $product,
         Order $order,
         int $quantity
     ): int {
 
-        // رزرو باید داخل Transaction ثبت سفارش انجام شود.
+        // رزرو باید داخل تراکنش ثبت سفارش انجام شود.
         if (DB::transactionLevel() === 0) {
             throw new LogicException(
                 'Inventory reservation requires a transaction.'
@@ -276,7 +256,19 @@ class InventoryService
             ->lockForUpdate()
             ->firstOrFail();
 
-        // محصولات بدون کنترل انبار نیازی به رزرو ندارند.
+        /*
+        |--------------------------------------------------------------------------
+        | جلوگیری از رزرو اشتباه موجودی ترکیب‌ها
+        |--------------------------------------------------------------------------
+        */
+
+        if ($product->uses_variant_inventory) {
+            throw ValidationException::withMessages([
+                'cart' =>
+                    'خرید محصول دارای موجودی مستقل هنوز فعال نشده است.',
+            ]);
+        }
+
         if (! $product->track_inventory) {
             return 0;
         }
@@ -293,7 +285,6 @@ class InventoryService
             ->first();
 
         if (! $inventory) {
-
             throw ValidationException::withMessages([
                 'cart' =>
                     "موجودی محصول {$product->name} ثبت نشده است.",
@@ -302,7 +293,7 @@ class InventoryService
 
         /*
         |--------------------------------------------------------------------------
-        | جلوگیری از رزرو تکراری محصول در یک سفارش
+        | جلوگیری از رزرو تکراری
         |--------------------------------------------------------------------------
         */
 
@@ -313,7 +304,6 @@ class InventoryService
             ->exists();
 
         if ($alreadyReserved) {
-
             throw new LogicException(
                 'This product has already been reserved for the order.'
             );
@@ -321,7 +311,7 @@ class InventoryService
 
         /*
         |--------------------------------------------------------------------------
-        | محاسبه تعداد قابل رزرو و بررسی پیش‌سفارش
+        | محاسبه موجودی قابل رزرو
         |--------------------------------------------------------------------------
         */
 
@@ -331,14 +321,12 @@ class InventoryService
             ! $inventory->allow_backorder
             && $availableQuantity < $quantity
         ) {
-
             throw ValidationException::withMessages([
                 'cart' =>
                     "موجودی محصول {$product->name} کافی نیست.",
             ]);
         }
 
-        // در حالت پیش‌سفارش فقط موجودی فیزیکیِ آزاد رزرو می‌شود.
         $reservedQuantity = min(
             $availableQuantity,
             $quantity
@@ -356,7 +344,7 @@ class InventoryService
 
         /*
         |--------------------------------------------------------------------------
-        | ثبت گردش رزرو در انبار
+        | ثبت گردش رزرو
         |--------------------------------------------------------------------------
         */
 
@@ -370,7 +358,6 @@ class InventoryService
                 . $order->order_number;
 
         InventoryMovement::create([
-
             'product_id' => $product->id,
 
             'admin_id' => null,
@@ -381,7 +368,6 @@ class InventoryService
 
             'type' => 'reservation',
 
-            // موجودی فیزیکی هنوز تغییر نکرده است.
             'quantity_delta' => 0,
 
             'quantity_after' => $inventory->quantity,
@@ -394,12 +380,9 @@ class InventoryService
         return $reservedQuantity;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | اجرای امن عملیات ورود و خروج کالا
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * عملیات امن ورود و خروج کالا
+     */
     private function move(
         Product $product,
         int $delta,
@@ -415,7 +398,6 @@ class InventoryService
             $type,
             $note
         ) {
-
             /*
             |--------------------------------------------------------------------------
             | قفل محصول
@@ -427,8 +409,20 @@ class InventoryService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! $lockedProduct->track_inventory) {
+            /*
+            |--------------------------------------------------------------------------
+            | جلوگیری از تغییر اشتباه موجودی مستقل
+            |--------------------------------------------------------------------------
+            */
 
+            if ($lockedProduct->uses_variant_inventory) {
+                throw ValidationException::withMessages([
+                    'quantity' =>
+                        'موجودی ترکیب‌ها را فعلاً از صفحه ویرایش محصول تغییر دهید.',
+                ]);
+            }
+
+            if (! $lockedProduct->track_inventory) {
                 throw ValidationException::withMessages([
                     'quantity' =>
                         'کنترل موجودی برای این محصول فعال نیست.',
@@ -437,7 +431,7 @@ class InventoryService
 
             /*
             |--------------------------------------------------------------------------
-            | قفل موجودی محصول
+            | قفل موجودی
             |--------------------------------------------------------------------------
             */
 
@@ -448,14 +442,13 @@ class InventoryService
 
             /*
             |--------------------------------------------------------------------------
-            | ایجاد رکورد موجودی در اولین ورود کالا
+            | ایجاد رکورد موجودی در اولین ورود
             |--------------------------------------------------------------------------
             */
 
             if (! $inventory) {
 
                 if ($delta < 0) {
-
                     throw ValidationException::withMessages([
                         'quantity' =>
                             'برای این محصول موجودی ثبت‌شده‌ای وجود ندارد.',
@@ -463,15 +456,10 @@ class InventoryService
                 }
 
                 $inventory = Inventory::create([
-
                     'product_id' => $lockedProduct->id,
-
                     'quantity' => 0,
-
                     'reserved_quantity' => 0,
-
                     'low_stock_threshold' => 5,
-
                     'allow_backorder' => false,
                 ]);
             }
@@ -495,7 +483,6 @@ class InventoryService
             */
 
             if ($newQuantity < $reserved) {
-
                 throw ValidationException::withMessages([
                     'quantity' =>
                         'موجودی قابل خروج کافی نیست. تعداد رزروشده: '
@@ -521,15 +508,10 @@ class InventoryService
             */
 
             $this->recordMovement(
-
                 $lockedProduct,
-
                 $actor,
-
                 $type,
-
                 $delta,
-
                 $newQuantity,
 
                 $type === 'receipt'
@@ -547,12 +529,9 @@ class InventoryService
         });
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | ثبت تاریخچه گردش موجودی توسط مدیر
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * ثبت تاریخچه گردش موجودی
+     */
     private function recordMovement(
         Product $product,
         Admin $actor,
@@ -564,7 +543,6 @@ class InventoryService
     ): void {
 
         InventoryMovement::create([
-
             'product_id' => $product->id,
 
             'admin_id' => $actor->id,
@@ -585,5 +563,3 @@ class InventoryService
         ]);
     }
 }
-
-

@@ -1,0 +1,187 @@
+/* SHAHBAZ — Product Gallery */
+
+.shahbaz-gallery {
+    width: 100%;
+    min-width: 0;
+    direction: rtl;
+}
+
+.shahbaz-gallery-main {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.shahbaz-gallery-zoom-icon {
+    position: absolute;
+    z-index: 3;
+    top: 20px;
+    left: 20px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #354638;
+}
+
+.shahbaz-gallery-thumbnails {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 3px 2px 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b7a58a transparent;
+}
+
+.shahbaz-gallery-thumb {
+    box-sizing: border-box;
+    flex: 0 0 84px;
+    height: 100px;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: #f0f0ea;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s ease;
+}
+
+.shahbaz-gallery-thumb:hover {
+    border-color: #b7a58a;
+}
+
+.shahbaz-gallery-thumb.is-selected {
+    border-color: #354638;
+}
+
+.shahbaz-gallery-thumb:focus-visible,
+.shahbaz-gallery-main:focus-visible {
+    outline: 2px solid #66735a;
+    outline-offset: 3px;
+}
+
+.shahbaz-gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.shahbaz-gallery-counter {
+    margin-top: 4px;
+    color: #74776e;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* حالت بزرگ‌نمایی */
+
+.shahbaz-gallery-dialog {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: min(94vw, 950px);
+    max-width: 94vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+    margin: auto;
+    padding: 16px;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    overflow: auto;
+}
+
+.shahbaz-gallery-dialog:not([open]) {
+    display: none;
+}
+
+.shahbaz-gallery-dialog::backdrop {
+    background: rgba(20, 25, 21, 0.88);
+    backdrop-filter: blur(5px);
+}
+
+.shahbaz-gallery-close {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e4e6df;
+    border-radius: 50%;
+    background: #fff;
+    color: #354638;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.shahbaz-gallery-full-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 76vh;
+    max-height: 76dvh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.shahbaz-gallery-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 14px;
+}
+
+.shahbaz-gallery-controls button {
+    min-height: 40px;
+    border: 1px solid #dfe3da;
+    border-radius: 9px;
+    padding: 8px 18px;
+    background: #f5f6f2;
+    color: #354638;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.shahbaz-gallery-controls button:hover {
+    background: #354638;
+    color: #fff;
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+    .shahbaz-gallery-thumbnails {
+        margin-top: 10px;
+        gap: 8px;
+    }
+
+    .shahbaz-gallery-thumb {
+        flex-basis: 65px;
+        height: 80px;
+        border-radius: 9px;
+    }
+
+    .shahbaz-gallery-zoom-icon {
+        top: 13px;
+        left: 13px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .shahbaz-gallery-dialog {
+        padding: 10px;
+        border-radius: 12px;
+    }
+}

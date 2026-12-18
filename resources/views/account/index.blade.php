@@ -1022,7 +1022,7 @@ $tabs = [
                                             @if($product->image_path)
 
                                                 <img
-                                                    src="{{ str_starts_with($product->image_path, 'http') ? $product->image_path : asset($product->image_path) }}"
+                                                    src="{{ str_starts_with($product->image_path, 'http') ? $product->image_path : $product->image_url }}"
                                                     alt="{{ $product->image_alt ?: $product->name }}"
                                                     loading="lazy"
                                                 >

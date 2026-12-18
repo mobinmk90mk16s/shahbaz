@@ -260,7 +260,7 @@
                                     <div class="inventory-product-image">
                                         @if($product->image_path)
                                             <img
-                                                src="{{ asset($product->image_path) }}"
+                                                src="{{$product->image_url }}"
                                                 alt="{{ $product->image_alt ?: $product->name }}"
                                                 loading="lazy"
                                             >

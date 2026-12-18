@@ -692,7 +692,7 @@
                             @if ($product->image_path)
 
                                 <img
-                                    src="{{ \Illuminate\Support\Facades\Storage::url($product->image_path) }}"
+                                    src="{{ $product->image_url }}"
                                     alt="{{ $product->image_alt ?: $product->name }}"
                                     loading="lazy"
                                 >

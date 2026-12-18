@@ -7,8 +7,40 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CartItem extends Model
 {
-    protected $fillable = ['cart_id', 'product_id', 'line_hash', 'selected_size', 'selected_color', 'quantity'];
-    protected function casts(): array { return ['quantity' => 'integer']; }
-    public function cart(): BelongsTo { return $this->belongsTo(Cart::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class)->with('category'); }
+    protected $fillable = [
+        'cart_id',
+        'product_id',
+        'product_variant_id',
+        'line_hash',
+        'selected_size',
+        'selected_color',
+        'quantity',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'product_variant_id' => 'integer',
+            'quantity' => 'integer',
+        ];
+    }
+
+    public function cart(): BelongsTo
+    {
+        return $this->belongsTo(Cart::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)
+            ->with('category');
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(
+            ProductVariant::class,
+            'product_variant_id'
+        );
+    }
 }

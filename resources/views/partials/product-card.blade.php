@@ -837,7 +837,7 @@
         >
 
             <img
-                src="{{ asset($product->image_path) }}"
+                src="{{ $product->image_url }}"
                 alt="{{ $product->image_alt ?: $product->name }}"
                 width="800"
                 height="1000"

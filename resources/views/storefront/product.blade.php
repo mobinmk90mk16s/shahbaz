@@ -6,6 +6,7 @@
 @section('page-type', 'product')
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset('css/product-gallery.css') }}">
 <style>
 /* =========================================================
    SHAHBAZ — PRODUCT DETAIL
@@ -1078,26 +1079,9 @@ body[data-page="product"] #page-main.page-motion-enter {
 
     <div class="product-detail" data-product-detail>
 
-        <div class="product-detail-image product-image-editorial">
+     
+        @include('storefront.partials.product-gallery')
 
-            <img
-                src="{{ asset($product->image_path) }}"
-                alt="{{ $product->image_alt ?: $product->name }}"
-                width="800"
-                height="1000"
-                fetchpriority="high"
-                decoding="async"
-            >
-
-            <span class="product-image-index">
-                SHAHBAZ / {{ str_pad((string) $product->id, 2, '0', STR_PAD_LEFT) }}
-            </span>
-
-            <span class="product-image-caption">
-                جزئیات یک انتخاب خوب
-            </span>
-
-        </div>
 
         <div class="product-detail-copy">
 

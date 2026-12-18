@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductGalleryController;
 use App\Http\Controllers\Admin\ReturnController as AdminReturnController;
+use App\Http\Controllers\Admin\StoreSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
@@ -43,6 +44,14 @@ Route::prefix('admin')
             Route::get('/', AdminDashboardController::class)
                 ->name('dashboard')
                 ->middleware('permission:dashboard.view');
+
+            Route::get('/settings', [StoreSettingsController::class, 'index'])
+                ->name('settings.index')
+                ->middleware('permission:settings.manage');
+
+            Route::put('/settings', [StoreSettingsController::class, 'update'])
+                ->name('settings.update')
+                ->middleware('permission:settings.manage');
 
             Route::get('/admins', [AdminManagementController::class, 'index'])
                 ->name('admins.index')
@@ -230,4 +239,3 @@ Route::prefix('admin')
                 ->name('logout');
         });
     });
-    
